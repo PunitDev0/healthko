@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    domains: ['via.placeholder.com','images.unsplash.com','randomuser.me'],
+  },
   /* config options here */
   reactCompiler: true,
 };

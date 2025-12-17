@@ -2,27 +2,19 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
 
 export default function AuthModal() {
-  const { showAuth, closeAuth } = useAuth();
+  const { showAuth, closeAuth, handleAuthSuccess } = useAuth();
 
-  const [formType, setFormType] = useState("login");
   const [step, setStep] = useState("phone");
 
   const [phone, setPhone] = useState("+91 ");
-  const [loginOtp, setLoginOtp] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [signupEmail, setSignupEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [coords, setCoords] = useState({ lat: null, lng: null });
-  const [signupOtp, setSignupOtp] = useState("");
-  const [signupOtpSent, setSignupOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const [loading, setLoading] = useState(false);
-  const [loadingLocation, setLoadingLocation] = useState(false);
 
   const OTP_LENGTH = 6;
 
@@ -35,43 +27,8 @@ export default function AuthModal() {
 
   const isValidPhone = () => phone.replace(/\D/g, "").length === 12;
 
-  // Auto detect location on signup tab
-  useEffect(() => {
-    if (formType === "signup") detectLocation();
-  }, [formType]);
-
-  const detectLocation = () => {
-    setLoadingLocation(true);
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setCoords({ lat: latitude, lng: longitude });
-
-        try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-            { headers: { "User-Agent": "HealthKO" } }
-          );
-
-          const data = await res.json();
-          const addr = data?.display_name || "Address detected";
-          setAddress(addr);
-        } catch {
-          setAddress("Unable to detect address");
-        }
-        setLoadingLocation(false);
-      },
-      () => {
-        setLoadingLocation(false);
-        setAddress("Location denied");
-      }
-    );
-  };
-
-  // LOGIN HANDLERS
-  const handleLoginSendOtp = async () => {
-    if (!isValidPhone()) return alert("Enter a valid number");
+  const handleSendOtp = async () => {
+    if (!isValidPhone()) return alert("Please enter a valid phone number");
     try {
       setLoading(true);
       await api.post("/auth/send-otp", { phone });
@@ -83,60 +40,38 @@ export default function AuthModal() {
     }
   };
 
-  const handleLoginVerifyOtp = async () => {
-    if (loginOtp.length !== OTP_LENGTH)
-      return alert("Enter 6-digit OTP");
+  const handleVerifyOtp = async () => {
+    if (otp.length !== OTP_LENGTH) return alert("Please enter full 6-digit OTP");
 
+    setLoading(true);
     try {
-      setLoading(true);
-      const res = await api.post("/auth/verify-otp", { phone, otp: loginOtp });
-      if (res.data.success) closeAuth();
-    } catch {
-      alert("Invalid OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // SIGNUP HANDLERS
-  const handleSignupSendOtp = async () => {
-    if (!fullName || !isValidPhone() || !address)
-      return alert("Fill all fields");
-
-    try {
-      setLoading(true);
-      await api.post("/auth/send-otp", { phone });
-      setSignupOtpSent(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSignupVerifyAndCreate = async () => {
-    if (signupOtp.length !== OTP_LENGTH) return alert("Enter full OTP");
-
-    try {
-      setLoading(true);
-
-      // Verify OTP then Create user
-      const signupRes = await api.post("/auth/signup", {
-        fullName,
-        phone,
-        email: signupEmail,
-        address,
-        latitude: coords.lat,
-        longitude: coords.lng,
-      });
-
-      if (signupRes.data?.success) {
-        alert("Signup successful!");
-        closeAuth();
+      // Verify OTP (backend handles login/signup automatically)
+      const verifyRes = await api.post("/auth/verify-otp", { phone, otp });
+      if (verifyRes.data.success) {
+        await handleAuthSuccess(); // Refetches user, updates context, and closes modal
+        return;
       }
     } catch (err) {
-      alert(err.response?.data?.error || "Signup failed");
+      const errorMsg = err.response?.data?.error || "Invalid OTP";
+      alert(errorMsg);
     } finally {
       setLoading(false);
     }
+
+    // Fallback error
+    alert("Authentication failed");
+  };
+
+  const resetForm = () => {
+    setStep("phone");
+    setOtp("");
+    setPhone("+91 ");
+  };
+
+  // Resend OTP handler (simple reset for now; can enhance with actual resend API call)
+  const handleResendOtp = () => {
+    setOtp("");
+    handleSendOtp(); // Re-triggers send OTP
   };
 
   return (
@@ -153,7 +88,7 @@ export default function AuthModal() {
             animate={{ scale: 1 }}
             exit={{ scale: 0.85 }}
             transition={{ type: "spring", stiffness: 120 }}
-            className="bg-white w-full max-w-md p-8 rounded-3xl shadow-xl relative"
+            className="bg-white w-full max-w-md p-8 rounded-3xl shadow-xl relative max-h-[90vh] overflow-y-auto"
           >
             {/* Close Button */}
             <button
@@ -173,133 +108,87 @@ export default function AuthModal() {
               />
             </div>
 
-            {/* Tabs */}
-            <div className="flex justify-center gap-8 mb-6 font-semibold">
-              {["login", "signup"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => {
-                    setFormType(tab);
-                    setStep("phone");
-                    setSignupOtpSent(false);
-                    setLoginOtp("");
-                  }}
-                  className={`pb-1 transition-all ${
-                    formType === tab
-                      ? "border-b-2 border-blue-600 text-blue-700"
-                      : "text-gray-500"
-                  }`}
-                >
-                  {tab.toUpperCase()}
-                </button>
-              ))}
-            </div>
-
-            {/* LOGIN UI */}
-            {formType === "login" && (
+            {/* Content based on step */}
+            {step === "phone" ? (
               <>
-                {step === "phone" && (
-                  <>
-                    <label>Phone</label>
-                    <input
-                      className="border rounded-md p-3 w-full mt-1"
-                      value={phone}
-                      onChange={(e) => setPhone(normalizePhone(e.target.value))}
-                    />
+                <div className="text-center mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900">Log in or Sign up</h2>
+                  <p className="text-gray-600 mt-1">Enter your mobile number to continue</p>
+                </div>
 
-                    <motion.button
-                      onClick={handleLoginSendOtp}
-                      disabled={loading || !isValidPhone()}
-                      className="w-full mt-5 bg-blue-600 text-white py-3 rounded-lg font-semibold disabled:opacity-40"
-                    >
-                      {loading ? "Sending..." : "Send OTP"}
-                    </motion.button>
-                  </>
-                )}
-
-                {step === "otp" && (
-                  <>
-                    <label>Enter OTP</label>
-                    <input
-                      maxLength={OTP_LENGTH}
-                      className="border text-center tracking-widest rounded-md p-3 text-lg mt-1 w-full"
-                      value={loginOtp}
-                      onChange={(e) => setLoginOtp(e.target.value.replace(/\D/g, ""))}
-                    />
-
-                    <motion.button
-                      onClick={handleLoginVerifyOtp}
-                      className="w-full bg-green-600 text-white py-3 rounded-lg mt-5 font-semibold"
-                    >
-                      Verify OTP
-                    </motion.button>
-                  </>
-                )}
-              </>
-            )}
-
-            {/* SIGNUP UI */}
-            {formType === "signup" && (
-              <div className="space-y-3">
-                <input
-                  className="border p-3 rounded-md w-full"
-                  placeholder="Full Name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-
-                <input
-                  className="border p-3 rounded-md w-full"
-                  value={phone}
-                  onChange={(e) => setPhone(normalizePhone(e.target.value))}
-                />
-
-                <input
-                  type="email"
-                  className="border p-3 rounded-md w-full"
-                  placeholder="Email (optional)"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                />
-
-                <textarea
-                  rows={3}
-                  className="border p-3 rounded-md w-full"
-                  placeholder="Address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-
-                {/* OTP Field */}
-                {signupOtpSent && (
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Mobile Number
+                  </label>
                   <input
-                    maxLength={OTP_LENGTH}
-                    className="border p-3 rounded-md w-full text-center text-lg tracking-widest"
-                    placeholder="Enter OTP"
-                    value={signupOtp}
-                    onChange={(e) =>
-                      setSignupOtp(e.target.value.replace(/\D/g, ""))
-                    }
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(normalizePhone(e.target.value))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter mobile number"
                   />
-                )}
+                </div>
 
                 <motion.button
                   whileHover={{ scale: 1.02 }}
-                  disabled={loading}
-                  onClick={
-                    signupOtpSent
-                      ? handleSignupVerifyAndCreate
-                      : handleSignupSendOtp
-                  }
-                  className="bg-gradient-to-r from-blue-600 to-blue-800 text-white w-full py-3 rounded-lg font-semibold mt-3"
+                  onClick={handleSendOtp}
+                  disabled={loading || !isValidPhone()}
+                  className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {loading
-                    ? "Please wait..."
-                    : signupOtpSent
-                    ? "Verify OTP & Create Account"
-                    : "Send OTP"}
+                  {loading ? "Sending..." : "Continue"}
                 </motion.button>
-              </div>
+
+                <button
+                  onClick={resetForm}
+                  className="w-full mt-3 text-gray-500 text-sm underline"
+                >
+                  Change number
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="text-center mb-6">
+                  <h2 className="text-2xl font-bold text-gray-900">Enter OTP</h2>
+                  <p className="text-gray-600">
+                    We sent a 6-digit code to <strong>{phone}</strong>
+                  </p>
+                </div>
+
+                <div className="mb-6">
+                  <input
+                    type="text"
+                    maxLength={OTP_LENGTH}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter 6-digit code"
+                  />
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  onClick={handleVerifyOtp}
+                  disabled={loading}
+                  className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {loading ? "Verifying..." : "Continue"}
+                </motion.button>
+
+                <button
+                  onClick={() => setStep("phone")}
+                  className="w-full mt-3 text-gray-500 text-sm underline"
+                >
+                  Wrong number? Change
+                </button>
+
+                <button
+                  onClick={handleResendOtp}
+                  disabled={loading}
+                  className="w-full mt-1 text-blue-600 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? "Resending..." : "Resend OTP"}
+                </button>
+              </>
             )}
           </motion.div>
         </motion.div>

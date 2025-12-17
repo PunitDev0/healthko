@@ -11,7 +11,8 @@ export default function Header() {
   const linksRef = useRef([]);
   const headerRef = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { openAuth } = useAuth();
+  const { openAuth, user } = useAuth();
+  const isAuthenticated = !!user;
   const navLinks = ["Home", "About us", "Services", "Contact us"];
 
   useEffect(() => {
@@ -74,16 +75,31 @@ export default function Header() {
         {/* Buttons */}
         <div className="hidden md:flex items-center gap-4">
           <motion.button
-           onClick={openAuth}
-            whileHover={{ scale: 1.05 }}
-            className="bg-gradient-to-r from-[#0C93F3] to-[#1cd1f9] text-white rounded-full px-6 py-2 font-semibold flex items-center gap-2 shadow-md"
+            onClick={isAuthenticated ? undefined : openAuth} // Add onClick logic for authenticated users if needed (e.g., navigate to booking)
+            whileHover={isAuthenticated ? { scale: 1.05 } : {}}
+            className={`rounded-full px-6 py-2 font-semibold flex items-center gap-2 shadow-md ${
+              isAuthenticated
+                ? "bg-gradient-to-r from-[#0C93F3] to-[#1cd1f9] text-white"
+                : "bg-gray-200 text-gray-700 cursor-pointer hover:bg-gray-300"
+            }`}
           >
-            Book Appointment <span className="text-lg">↗</span>
+            {isAuthenticated ? (
+              <>
+                Book Appointment <span className="text-lg">↗</span>
+              </>
+            ) : (
+              "Login / Sign Up"
+            )}
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.1 }}
-            className="border border-blue-400 px-4 py-2 rounded-full flex items-center gap-2 text-blue-500 font-medium"
+            whileHover={isAuthenticated ? { scale: 1.1 } : {}}
+            disabled={!isAuthenticated}
+            className={`px-4 py-2 rounded-full flex items-center gap-2 font-medium ${
+              isAuthenticated
+                ? "border border-blue-400 text-blue-500 hover:bg-blue-50"
+                : "border border-gray-300 text-gray-400 cursor-not-allowed"
+            }`}
           >
             Cart <ShoppingCart size={18} />
           </motion.button>
@@ -114,11 +130,25 @@ export default function Header() {
             Upload Prescription
           </button>
 
-          <button className="bg-gradient-to-r from-[#0C93F3] to-[#1cd1f9] text-white rounded-full px-6 py-2 font-semibold">
-            Book Appointment
+          <button
+            onClick={isAuthenticated ? undefined : openAuth}
+            className={`rounded-full px-6 py-2 font-semibold ${
+              isAuthenticated
+                ? "bg-gradient-to-r from-[#0C93F3] to-[#1cd1f9] text-white"
+                : "bg-gray-200 text-gray-700 cursor-pointer hover:bg-gray-300"
+            }`}
+          >
+            {isAuthenticated ? "Book Appointment" : "Login / Sign Up"}
           </button>
 
-          <button className="border border-blue-400 px-4 py-2 rounded-full flex items-center gap-2 text-blue-500 font-medium">
+          <button
+            disabled={!isAuthenticated}
+            className={`px-4 py-2 rounded-full flex items-center gap-2 font-medium ${
+              isAuthenticated
+                ? "border border-blue-400 text-blue-500"
+                : "border border-gray-300 text-gray-400 cursor-not-allowed"
+            }`}
+          >
             Cart <ShoppingCart size={18} />
           </button>
         </motion.div>

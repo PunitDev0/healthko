@@ -14,7 +14,6 @@ import Footer from './Footer'
 function LandingPage() {
   return (
     <div className=''>
-      <Header/>
       <HeroSection/>
       <SearchSection/>
       <ServicesFeature/>
@@ -25,7 +24,6 @@ function LandingPage() {
       <TestimonialsSlider/>
       <FaqSection/>
       <NewsHero/>
-      <Footer/>
     </div>
   )
 }

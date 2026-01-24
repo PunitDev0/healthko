@@ -84,39 +84,7 @@ export default function HeroSection() {
             </motion.button>
           </motion.div>
 
-          {/* TRUST SECTION */}
-          <motion.div
-            initial={{ opacity: 0, x: -15 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 1, duration: 0.6 }}
-            className="flex items-center gap-3 pt-3"
-          >
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.15 } }
-              }}
-              className="flex -space-x-3"
-            >
-              {["/user1.jpg", "/user2.jpg", "/user3.jpg"].map((src, index) => (
-                <motion.div
-                  key={index}
-                  variants={{
-                    hidden: { scale: 0, opacity: 0 },
-                    visible: { scale: 1, opacity: 1 }
-                  }}
-                >
-                  <Image src={src} width={40} height={40} className="rounded-full border-2 border-white" alt="" />
-                </motion.div>
-              ))}
-            </motion.div>
-
-            <p className="font-semibold text-gray-700 text-sm md:text-base">
-              50K+ Patients Trust Us
-            </p>
-          </motion.div>
+         
         </motion.div>
 
         {/* RIGHT IMAGE */}

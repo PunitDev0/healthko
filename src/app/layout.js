@@ -2,6 +2,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AuthModal from "@/components/AuthModal";
 import { AuthProvider } from "@/context/AuthContext";
+import Footer from "@/components/landing-page/Footer";
+import Header from "@/components/landing-page/header";
+import QueryProvider from "@/providers/QueryProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,13 +24,27 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+
+      <head>
+        <link
+          rel="preload"
+          href="https://checkout.razorpay.com/v1/checkout.js"
+          as="script"
+        />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased `}
       >
         <AuthProvider>
-          {children}
+          <QueryProvider>
+            <Header />
+            {children}
+          </QueryProvider>
+          <Footer />
+
           <AuthModal />
         </AuthProvider>
+        <script src="https://checkout.razorpay.com/v1/checkout.js" async />
       </body>
     </html>
   );

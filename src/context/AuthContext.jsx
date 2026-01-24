@@ -32,10 +32,10 @@ export const AuthProvider = ({ children }) => {
       setUserLoading(true);
       setUserError(null);
       try {
-        console.log('hello');
         
         const response = await api.get("/auth/me");
-        console.log(response);
+        const address = await api.get("/addresses");
+        console.log(address);
         
         if (response.data.success) {
           setUser(response.data.user);
@@ -54,9 +54,7 @@ export const AuthProvider = ({ children }) => {
 
   // Auto-fetch user on mount (for SSR/CSR consistency in Next.js)
   useEffect(() => {
-    fetchUser();
-    console.log('hello');
-    
+    fetchUser();    
   }, []);
 
   // Listen for auth changes (e.g., after login/signup)

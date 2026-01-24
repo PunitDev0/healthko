@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import { Search, ChevronRight, Locate, LocationEdit } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import HomeServiceTab from "@/components/services-page/home-services/home-service-tab";
+import PopularServices from "@/components/services-page/popular-service-tab";
+import PharmacyService from "@/components/services-page/pharmacy-service-tab";
+import LabTestsServices from "@/components/services-page/labtest-services";
 
 export default function ServicesPage() {
   return (
@@ -15,6 +19,7 @@ export default function ServicesPage() {
           alt="Services"
           fill
           className="object-cover"
+          priority
         />
         <div className="absolute inset-0 bg-black/45" />
 
@@ -40,139 +45,47 @@ export default function ServicesPage() {
               </div>
               <div className="flex items-center">
                 <LocationEdit />
-                <span className="text-sm text-gray-500 ml-2">Your Location</span>
+                <span className="text-sm text-gray-500 ml-2">
+                  Your Location
+                </span>
               </div>
             </div>
 
-            <Tabs>
-              <TabsList className="flex gap-3 flex-wrap bg-transparent">
+            {/* ===== Tabs (UI SAME) ===== */}
+            <Tabs defaultValue="Popular">
+              <TabsList className="flex gap-3 flex-wrap bg-transparent border-none p-0">
                 {["Popular", "Home Services", "Pharmacy", "Lab Tests"].map(
-                  (item, i) => (
-                    <TabsTrigger value={`${item}`} className={`data-[state=active]:bg-blue-100`}>{item}</TabsTrigger>
+                  (item) => (
+                    <TabsTrigger
+                      key={item}
+                      value={item}
+                      className="data-[state=active]:bg-blue-100 data-[state=active]:text-blue-600 border border-gray-200 data-[state=active]:border-blue-200 rounded-lg px-4 py-2"
+                    >
+                      {item}
+                    </TabsTrigger>
                   )
                 )}
               </TabsList>
+
+              {/* ===== Tab Content ===== */}
+              <TabsContent value="Popular">
+                <PopularServices />
+              </TabsContent>
+
+              <TabsContent value="Home Services">
+                <HomeServiceTab />
+              </TabsContent>
+
+              <TabsContent value="Pharmacy">
+                <PharmacyService/>
+              </TabsContent>
+
+              <TabsContent value="Lab Tests">
+                <LabTestsServices/>
+              </TabsContent>
             </Tabs>
           </div>
         </div>
-
-        {/* ================= TOP CONCERNS ================= */}
-        <section className="mt-10">
-          <div className="flex justify-between items-center mb-5">
-            <h2 className="text-lg font-semibold">Top Concerns</h2>
-            <button className="text-sm text-blue-600 flex items-center gap-1">
-              View More <ChevronRight size={16} />
-            </button>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                title: "General Health",
-                desc: "Fever, Running Nose, Cough, Loose Motions",
-              },
-              {
-                title: "Sexual Health",
-                desc: "Erection Problems, Premature Ejaculation",
-              },
-              {
-                title: "Women’s Health",
-                desc: "Irregular Periods, Hot Flashes, Infertility",
-              },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl p-6 shadow-sm"
-              >
-                <h3 className="font-medium">{item.title}</h3>
-                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                  {item.desc}
-                </p>
-
-                <div className="flex justify-between items-center mt-5">
-                  <span className="font-semibold text-lg">₹ 599</span>
-                  <button className="bg-blue-600 text-white px-5 py-2 rounded-full text-sm font-medium">
-                    + ADD
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ================= SYMPTOMS ================= */}
-        <section className="mt-12">
-          <h2 className="text-lg font-semibold mb-6">
-            Book a Service Doctor by Symptoms
-          </h2>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-            {[
-              "Fever",
-              "Cough & Cold",
-              "Stomach Infections",
-              "Skin Infection",
-              "Body Ache",
-              "Breathlessness",
-            ].map((item, i) => (
-              <div
-                key={i}
-                className={`bg-white rounded-2xl p-6 text-center shadow-sm transition
-                ${item === "Body Ache"
-                    ? "border-2 border-blue-600"
-                    : "border border-transparent"
-                  }`}
-              >
-                <Image
-                  src="/symptom.png"
-                  alt={item}
-                  width={110}
-                  height={110}
-                  className="mx-auto"
-                />
-                <p className="mt-4 text-sm font-medium">{item}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ================= WHY CHOOSE US ================= */}
-        <section className="mt-14 bg-[#eaf8cf] rounded-2xl p-8">
-          <h2 className="text-lg font-semibold mb-6">
-            Why Choose Us?
-          </h2>
-
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              {
-                title: "24 × 7 Availability",
-                desc: "Doctors available round the clock",
-              },
-              {
-                title: "Specialist Access",
-                desc: "Consult top specialists anywhere",
-              },
-              {
-                title: "Cost Effective",
-                desc: "Affordable consultation from your home",
-              },
-              {
-                title: "Privacy & Security",
-                desc: "100% confidential consultations",
-              },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-xl p-5 shadow-sm"
-              >
-                <h4 className="font-medium text-sm">{item.title}</h4>
-                <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
 
         <div className="h-16" />
       </div>

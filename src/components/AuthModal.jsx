@@ -57,8 +57,6 @@ export default function AuthModal() {
     } finally {
       setLoading(false);
     }
-
-    // Fallback error
     alert("Authentication failed");
   };
 

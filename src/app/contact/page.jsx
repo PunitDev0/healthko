@@ -219,7 +219,6 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Support CTA Box */}
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-cyan-500 p-6 text-white shadow-xl">
               <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/20 blur-2xl" />
               <div className="absolute -bottom-20 right-0 h-56 w-56 rounded-full bg-white/10 blur-2xl" />

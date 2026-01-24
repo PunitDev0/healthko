@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import AppointmentSuccessClient from "./AppointmentSuccessClient";
+import AppointmentSuccessClient from "@/components/appoitment-success";
 
 export default function AppointmentSuccessPage() {
   return (

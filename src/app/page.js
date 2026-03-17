@@ -1,12 +1,847 @@
-import LandingPage from '@/components/landing-page/landing-page'
-import React from 'react'
+"use client";
 
-function page() {
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search, MapPin, Stethoscope, Clock, Smartphone, Menu, X,
+  Zap, Activity, Heart, Baby, Star, Play, ArrowRight,
+  CheckCircle, CalendarCheck, Award, Users, TrendingUp,
+  Brain, Bone, ChevronDown, Shield, User
+} from "lucide-react";
+
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const CITIES = ["Mumbai", "Delhi NCR", "Bengaluru", "Hyderabad", "Pune", "Chennai"];
+
+const SPECIALTIES = [
+  { name: "General Physician", icon: "🩺", desc: "Expert diagnosis for fever, flu, and overall wellness consultations at home.", rating: "4.9", bg: "#F0F4FF" },
+  { name: "Pediatrician", icon: "👶", desc: "Specialized care for infants, children, and adolescents with gentle expertise.", rating: "4.8", bg: "#FFF5F0" },
+  { name: "Laboratory Tests", icon: "🧪", desc: "Professional sample collection at home for accurate and timely lab diagnostics.", rating: "4.9", bg: "#F0FFF8" },
+  { name: "Online Pharmacy", icon: "💊", desc: "Order essential medicines and healthcare products delivered straight to your door.", rating: "4.7", bg: "#FDF4FF" },
+  { name: "Neurologist", icon: "🧠", desc: "Expert care for brain, spine, and nervous system conditions with precision.", rating: "4.8", bg: "#FFFBF0" },
+  { name: "Cardiologist", icon: "💓", desc: "Comprehensive heart health checks and specialized diagnostic tests at home.", rating: "4.9", bg: "#F0F8FF" },
+];
+
+const STEPS = [
+  { num: "01", phase: "Access", title: "Open the App", desc: "Download the Healthko app and sign in to access a full suite of medical services at your fingertips.", icon: <Smartphone size={24} /> },
+  { num: "02", phase: "Selection", title: "Add Your Service", desc: "Choose from Home Doctor Visits, Live Consultations, Lab Tests, or Order Essential Medicines.", icon: <Activity size={24} /> },
+  { num: "03", phase: "Booking", title: "Place Your Order", desc: "Confirm your booking with a single tap. Choose instant care or schedule a visit for a later window.", icon: <CalendarCheck size={24} /> },
+  { num: "04", phase: "Fulfillment", title: "Expert Arrival", desc: "For house visits and lab tests, our certified experts arrive at your doorstep on your scheduled date.", icon: <MapPin size={24} /> },
+];
+
+const STATS = [
+  { num: "50", unit: "K+", label: "Patients Served" },
+  { num: "12", unit: "min", label: "Average Arrival" },
+  { num: "98", unit: "%", label: "Satisfaction Rate" },
+  { num: "500", unit: "+", label: "Verified Doctors" },
+];
+
+const TESTIMONIALS = [
+  { initials: "PS", name: "Priya Sharma", city: "Delhi", text: "My son had a high fever at midnight. Within 15 minutes a doctor was at our door. Healthko is an absolute lifesaver.", rating: 5 },
+  { initials: "RM", name: "Rohit Mehta", city: "Mumbai", text: "The cardiologist was extremely thorough and professional. Saved me a 3-hour hospital trip on a weekday morning.", rating: 5 },
+  { initials: "AI", name: "Ananya Iyer", city: "Bengaluru", text: "Booked a dermatologist at 9 PM for a skin rash. Doctor arrived in 18 minutes. Cannot recommend Healthko enough.", rating: 5 },
+];
+
+const FAQS = [
+  { q: "How quickly do services arrive?", a: "For emergency care, our average arrival time is 12 minutes. Medical experts are dispatched from the nearest location using live GPS tracking." },
+  { q: "Are all doctors verified?", a: "Yes. Every doctor on Healthko is MCI-certified and goes through a thorough background and credential verification process." },
+  { q: "What areas do you currently serve?", a: "We are currently live in Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, and Chennai — with more cities launching soon." },
+  { q: "Is it available 24/7?", a: "Absolutely. Healthko operates round the clock, 365 days a year. Medical emergencies don't follow office hours — neither do we." },
+  { q: "How much do Healthko services cost?", a: "Pricing varies by specialty and service. Consultations start at ₹499. You'll see exact pricing for visits, tests, or medicines before confirming in the app." },
+];
+
+const WHY_FEATURES = [
+  { icon: "🏆", title: "MCI-Certified Doctors Only", desc: "Every doctor is background-checked, verified, and rated by real patients." },
+  { icon: "📍", title: "Real-time GPS Tracking", desc: "Watch your doctor's live location from dispatch to your doorstep." },
+  { icon: "📋", title: "Digital Health Records", desc: "All prescriptions, reports, and history saved and accessible instantly." },
+  { icon: "🌙", title: "24/7 Round-the-clock", desc: "Medical emergencies don't follow office hours. Neither do we." },
+];
+
+const METRICS = [
+  { label: "Avg Arrival", val: "12", unit: "min", sub: "Fastest in India", variant: "blue" },
+  { label: "Patient Rating", val: "4.9", unit: "", sub: "From 50K+ reviews", variant: "dark" },
+  { label: "Active Doctors", val: "500+", unit: "", sub: "Across 6 cities", variant: "dark" },
+  { label: "Availability", val: "24/7", unit: "", sub: "All 365 days", variant: "indigo" },
+];
+
+const PARTNERS = ["Niva Bupa", "Star Health", "Care Health", "HDFC ERGO", "Reliance General", "TATA AIG"];
+
+// ─── TINY COMPONENTS ───────────────────────────────────────────────────────
+const SectionTag = ({ children, dark = false }) => (
+  <span style={{
+    display: "inline-flex", alignItems: "center", gap: 6,
+    background: dark ? "rgba(26,92,255,0.2)" : "#EEF3FF",
+    color: dark ? "rgba(150,190,255,0.9)" : "#1A5CFF",
+    fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em",
+    padding: "5px 14px", borderRadius: 100, marginBottom: 16,
+  }}>
+    {children}
+  </span>
+);
+
+const SectionHeading = ({ children, dark = false, centered = true }) => (
+  <h2 style={{
+    fontFamily: "'Familjen Grotesk', sans-serif",
+    fontSize: "clamp(36px,4vw,54px)", fontWeight: 700,
+    lineHeight: 1.05, letterSpacing: "-0.025em",
+    color: dark ? "#fff" : "#0D0D1A",
+    marginBottom: 16,
+    textAlign: centered ? "center" : "left",
+  }}>
+    {children}
+  </h2>
+);
+
+const ItalicSpan = ({ children }) => (
+  <em style={{ color: "#1A5CFF", fontStyle: "italic" }}>{children}</em>
+);
+
+// ─── MAIN PAGE ──────────────────────────────────────────────────────────────
+export default function Home() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState(null);
+  const [hoveredSpec, setHoveredSpec] = useState(null);
+  const [hoveredFeat, setHoveredFeat] = useState(null);
+  const [hoveredStep, setHoveredStep] = useState(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // ── Google Fonts ────────────────────────────────────────────────────────
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.href = "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap";
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+  }, []);
+
   return (
-    <div className=''>
-      <LandingPage/>
-    </div>
-  )
-}
+    <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#fff", color: "#0D0D1A", overflowX: "hidden" }}>
 
-export default page
+      {/* ── NAVBAR ─────────────────────────────────────────────────────── */}
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[700px] z-[100]">
+        <nav className={`
+          relative flex items-center justify-between h-[56px] px-6 rounded-full border border-black/5 
+          shadow-[0_4px_32px_rgba(0,0,0,0.06)] backdrop-blur-[20px] transition-all duration-300
+          ${scrolled ? 'bg-white/90' : 'bg-white/75'}
+        `}>
+          {/* Left Side: Links & Mobile Logo */}
+          <div className="flex-1 flex items-center gap-2">
+            {/* Mobile Logo */}
+            <div className="md:hidden">
+              <img
+                src="/logo/minilogo.png"
+                alt="Healthko Logo"
+                className="h-8 w-auto object-contain block"
+              />
+            </div>
+
+            {/* Desktop Links */}
+            <div className="hidden md:flex items-center gap-2">
+              {["Why us", "Services"].map(l => (
+                <span key={l} className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all">
+                  {l}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Center: Logo (Desktop Only) */}
+          <div className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
+            <img
+              src="/logo/minilogo.png"
+              alt="Healthko Logo"
+              className="h-10 w-auto object-contain block"
+            />
+          </div>
+
+          {/* Right Side: Links & Mobile Toggle (Balanced with flex-1) */}
+          <div className="flex-1 flex items-center justify-end gap-2">
+            <div className="hidden md:flex items-center gap-2">
+              {["How it works", "FAQs"].map(l => (
+                <span key={l} className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all">
+                  {l}
+                </span>
+              ))}
+            </div>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="md:hidden flex items-center justify-center bg-transparent border-none cursor-pointer p-2 hover:bg-black/5 rounded-full transition-colors"
+            >
+              <Menu size={22} className="text-[#0D0D1A]" />
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* ── HERO ───────────────────────────────────────────────────────── */}
+      <section style={{
+        minHeight: isMobile ? "auto" : "100vh",
+        padding: isMobile ? "120px 5% 60px" : "140px 5% 80px",
+        display: "grid",
+        gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+        gap: isMobile ? 40 : 60,
+        alignItems: "center",
+        maxWidth: 1200, margin: "0 auto",
+      }}>
+        {/* Left */}
+        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+          {/* Eyebrow pill */}
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#EEF3FF", border: "1px solid rgba(26,92,255,0.15)", borderRadius: 100, padding: "5px 14px 5px 8px", marginBottom: 28 }}>
+            <div style={{ width: 6, height: 6, background: "#1A5CFF", borderRadius: "50%", animation: "pulse 2s infinite" }} />
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#1A5CFF", letterSpacing: "0.04em", textTransform: "uppercase" }}>Live in {CITIES.length} Indian Cities</span>
+          </div>
+
+          <h1 style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: "clamp(48px,5.5vw,72px)", fontWeight: 700, lineHeight: 1.0, letterSpacing: "-0.03em", marginBottom: 24 }}>
+            Healthcare at your door in{" "}
+            <em style={{ color: "#1A5CFF", fontStyle: "italic" }}>minutes.</em>
+          </h1>
+
+          <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, maxWidth: 420, marginBottom: 40 }}>
+            India's fastest home medical service. From specialist doctor visits to lab tests and medicines, we bring quality care to your doorstep.
+          </p>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 48 }}>
+            <button
+              style={{ background: "#1A5CFF", color: "#fff", border: "none", borderRadius: 14, padding: "15px 28px", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontFamily: "'DM Sans',sans-serif", boxShadow: "0 8px 24px rgba(26,92,255,0.25)", transition: "all 0.25s" }}
+              onMouseEnter={e => { e.currentTarget.style.background = "#0F3FCC"; e.currentTarget.style.transform = "translateY(-2px)" }}
+              onMouseLeave={e => { e.currentTarget.style.background = "#1A5CFF"; e.currentTarget.style.transform = "translateY(0)" }}
+            >
+              ▶ Get on Android
+            </button>
+            <button
+              style={{ background: "transparent", color: "#0D0D1A", border: "1.5px solid rgba(0,0,0,0.12)", borderRadius: 14, padding: "15px 28px", fontSize: 14, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 8, fontFamily: "'DM Sans',sans-serif", transition: "all 0.25s" }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = "#1A5CFF"; e.currentTarget.style.color = "#1A5CFF"; e.currentTarget.style.transform = "translateY(-2px)" }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.12)"; e.currentTarget.style.color = "#0D0D1A"; e.currentTarget.style.transform = "translateY(0)" }}
+            >
+              📱 Get on iPhone
+            </button>
+          </div>
+
+          {/* Social proof */}
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ display: "flex" }}>
+              {["#3B82F6", "#8B5CF6", "#06B6D4", "#10B981"].map((c, i) => (
+                <div key={i} style={{ width: 36, height: 36, borderRadius: "50%", background: c, border: "2.5px solid #fff", marginLeft: i === 0 ? 0 : -10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700, color: "#fff" }}>
+                  {["P", "R", "A", "S"][i]}
+                </div>
+              ))}
+            </div>
+            <span style={{ fontSize: 13, color: "#6B6B80" }}>Trusted by <strong style={{ color: "#0D0D1A" }}>50,000+</strong> patients · ⭐ 4.9 rating</span>
+          </div>
+        </motion.div>
+
+        {/* Right – App Mockup */}
+        <motion.div
+          initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          style={{ display: "flex", justifyContent: "center", alignItems: "center", position: "relative" }}
+        >
+          {/* Floating badges */}
+          {[
+            { label: "Doctor Verified", icon: "✓", iconBg: "#DCFCE7", iconColor: "#16A34A", style: { top: 60, left: -50 } },
+            { label: "Live Tracking", icon: "📍", iconBg: "#DBEAFE", iconColor: "#1D4ED8", style: { top: 160, right: -50 } },
+            { label: "Avg. 12 mins", icon: "⏱", iconBg: "#FEF9C3", iconColor: "#D97706", style: { bottom: 120, left: -40 } },
+          ].map((fb, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.8 + i * 0.15 }}
+              style={{
+                position: "absolute", background: "#fff", border: "1px solid rgba(0,0,0,0.08)",
+                borderRadius: 100, padding: "8px 16px 8px 10px",
+                display: "flex", alignItems: "center", gap: 8,
+                fontSize: 12, fontWeight: 600, color: "#0D0D1A",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.07)", whiteSpace: "nowrap", zIndex: 3,
+                ...fb.style,
+              }}
+            >
+              <div style={{ width: 28, height: 28, borderRadius: "50%", background: fb.iconBg, color: fb.iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12 }}>{fb.icon}</div>
+              {fb.label}
+            </motion.div>
+          ))}
+
+          {/* High-Fidelity iPhone Mockup (Hero) */}
+          <div style={{
+            width: isMobile ? 260 : 300,
+            height: isMobile ? 540 : 620,
+            background: "#08080A", borderRadius: isMobile ? 40 : 48, padding: isMobile ? 6 : 8,
+            boxShadow: "0 40px 100px rgba(8,0,31,0.25)",
+            position: "relative", zIndex: 2,
+            border: "1.5px solid rgba(255,255,255,0.12)",
+            marginRight: isMobile ? -40 : 0
+          }}>
+            {/* Device Physical Buttons */}
+            <div style={{ position: "absolute", top: 100, left: -2.5, width: 2.5, height: 35, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Action */}
+            <div style={{ position: "absolute", top: 155, left: -2.5, width: 2.5, height: 60, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Vol + */}
+            <div style={{ position: "absolute", top: 225, left: -2.5, width: 2.5, height: 60, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Vol - */}
+            <div style={{ position: "absolute", top: 180, right: -2.5, width: 2.5, height: 95, background: "#222", borderRadius: "0 4px 4px 0", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Power */}
+
+            {/* Inner Screen */}
+            <div style={{
+              width: "100%", height: "100%",
+              background: "#fff", borderRadius: 40,
+              overflow: "hidden", display: "flex", flexDirection: "column",
+              position: "relative",
+              boxShadow: "inset 0 0 1px 1px rgba(255,255,255,0.05)"
+            }}>
+              {/* Dynamic Island */}
+              <div style={{
+                position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)",
+                width: 84, height: 26, background: "#000", borderRadius: 20, zIndex: 100
+              }}>
+                <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 6, height: 6, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
+              </div>
+
+              {/* App UI Content (Static Image) */}
+              <img src="/assets/screen1.png" alt="App Home Screen" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+
+              {/* Glass ReflectionOverlay */}
+              <div style={{
+                position: "absolute", inset: 0,
+                background: "linear-gradient(110deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 25%, rgba(255,255,255,0) 75%, rgba(255,255,255,0.05) 100%)",
+                pointerEvents: "none", zIndex: 101
+              }} />
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ── APP SHOWCASE (Reference style) ────────────────────────────── */}
+      <section style={{
+        padding: "120px 5%",
+        background: "#fff",
+        position: "relative",
+        borderTop: "1px solid rgba(0,0,0,0.05)",
+        overflow: "hidden"
+      }}>
+        <div style={{ textAlign: "center", maxWidth: 700, margin: "0 auto 80px", position: "relative", zIndex: 5 }}>
+
+          <SectionHeading>Our app is your <ItalicSpan>personal clinic</ItalicSpan></SectionHeading>
+          <p style={{ fontSize: 18, color: "#6B6B80", lineHeight: 1.7 }}>
+            Manage your family's health with ease. Book doctors, track arrivals in real-time, and access digital prescriptions anytime.
+          </p>
+        </div>
+
+        <div style={{
+          display: "flex", justifyContent: "center", alignItems: "center",
+          gap: 0, position: "relative",
+          minHeight: isMobile ? 400 : 700,
+          perspective: "1500px",
+          marginTop: isMobile ? 40 : 0
+        }}>
+          {/* Enhanced iPhone Mockups */}
+          {[
+            { id: 'left', img: '/assets/screen2.png', size: { w: isMobile ? 160 : 260, h: isMobile ? 330 : 540 }, pos: "absolute", left: isMobile ? "calc(50% - 150px)" : "calc(50% - 340px)", rot: 28, z: 2, delay: 0 },
+            { id: 'center', img: '/assets/screen1.png', size: { w: isMobile ? 180 : 300, h: isMobile ? 370 : 620 }, pos: "relative", left: "0", rot: 0, z: 10, delay: 0.2 },
+            { id: 'right', img: '/assets/screen3.png', size: { w: isMobile ? 160 : 260, h: isMobile ? 330 : 540 }, pos: "absolute", right: isMobile ? "calc(50% - 150px)" : "calc(50% - 340px)", rot: -28, z: 2, delay: 0.1 }
+          ].map((phone) => (
+            <motion.div
+              key={phone.id}
+              initial={{ opacity: 0, scale: 0.8, rotateY: phone.rot, y: 100 }}
+              whileInView={{ opacity: 1, scale: 1, rotateY: phone.rot, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, delay: phone.delay, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                zIndex: phone.z, position: phone.pos, left: phone.left, right: phone.right,
+                width: phone.size.w, height: phone.size.h,
+                background: "#08080A", borderRadius: isMobile ? 32 : 48, padding: isMobile ? 6 : 8,
+                boxShadow: phone.id === 'center' ? "0 60px 120px rgba(0,0,0,0.3)" : "20px 40px 80px rgba(0,0,0,0.15)",
+                border: "1.5px solid rgba(255,255,255,0.12)",
+              }}
+            >
+              {/* Device Physical Buttons (iPhone Style) */}
+              <div style={{ position: "absolute", top: 100, left: -2.5, width: 2.5, height: 35, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Action */}
+              <div style={{ position: "absolute", top: 155, left: -2.5, width: 2.5, height: 60, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Vol + */}
+              <div style={{ position: "absolute", top: 225, left: -2.5, width: 2.5, height: 60, background: "#222", borderRadius: "4px 0 0 4px", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Vol - */}
+              <div style={{ position: "absolute", top: 180, right: -2.5, width: 2.5, height: 95, background: "#222", borderRadius: "0 4px 4px 0", border: "0.5px solid rgba(255,255,255,0.05)" }} /> {/* Power */}
+
+              {/* Ultra Thin Bezel Container */}
+              <div style={{
+                position: "relative", width: "100%", height: "100%",
+                background: "#000", borderRadius: 40, overflow: "hidden",
+                boxShadow: "inset 0 0 1px 1px rgba(255,255,255,0.05)"
+              }}>
+                <img src={phone.img} alt="App Screen" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+
+                {/* Dynamic Island */}
+                <div style={{
+                  position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)",
+                  width: 84, height: 26, background: "#000", borderRadius: 20, zIndex: 100,
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                }}>
+                  {/* Speaker Grill & FaceID dots (Subtle) */}
+                  <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 6, height: 6, borderRadius: "50%", background: "rgba(255,255,255,0.05)" }} />
+                </div>
+
+                {/* Glass Reflection Overlay */}
+                <div style={{
+                  position: "absolute", inset: 0,
+                  background: "linear-gradient(110deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 25%, rgba(255,255,255,0) 75%, rgba(255,255,255,0.08) 100%)",
+                  pointerEvents: "none"
+                }} />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Decorative background blobs */}
+        <div style={{ position: "absolute", top: "20%", left: "-10%", width: 500, height: 500, background: "rgba(26,92,255,0.04)", borderRadius: "50%", filter: "blur(100px)", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: "10%", right: "-10%", width: 600, height: 600, background: "rgba(16,185,129,0.03)", borderRadius: "50%", filter: "blur(100px)", pointerEvents: "none" }} />
+      </section>
+
+      {/* ── STATS BAND ─────────────────────────────────────────────────── */}
+      <section style={{ background: "#fff", padding: "60px 5%", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "repeat(2,1fr)" : "repeat(4,1fr)" }}>
+          {STATS.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              style={{ textAlign: "center", padding: "32px 20px" }}
+            >
+              <div style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: isMobile ? 36 : 48, fontWeight: 700, color: "#0D0D1A", lineHeight: 1, marginBottom: 8, letterSpacing: "-0.03em" }}>
+                {s.num}<span style={{ color: "#1A5CFF" }}>{s.unit}</span>
+              </div>
+              <div style={{ fontSize: 13, color: "#6B6B80", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.06em" }}>{s.label}</div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── PARTNERS ────────────────────────────────────────────────────── */}
+      <section className="py-12 border-y border-black/5 bg-gray-50/50">
+        <div className="max-w-[1100px] mx-auto px-5">
+          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#6B6B80] whitespace-nowrap">Accepted by Top Insurers</span>
+            <div className="flex flex-wrap justify-center gap-8 md:gap-12 opacity-40 grayscale group">
+              {PARTNERS.map(p => (
+                <span key={p} className="font-['Familjen_Grotesk'] text-lg md:text-xl font-bold hover:grayscale-0 hover:opacity-100 transition-all cursor-default">{p}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SPECIALTIES ────────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 5%", background: "#fff" }}>
+        <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 64px" }}>
+          <SectionTag>🩺 Our Services</SectionTag>
+          <SectionHeading><ItalicSpan>Specialists</ItalicSpan> for every need</SectionHeading>
+          <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7 }}>From quick checkups to complex diagnostics — our certified experts come to you.</p>
+        </div>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap: 16 }}>
+          {SPECIALTIES.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.08 }}
+              onHoverStart={() => setHoveredSpec(i)}
+              onHoverEnd={() => setHoveredSpec(null)}
+              style={{
+                background: s.bg, borderRadius: 28, padding: "36px 32px",
+                border: `1px solid ${hoveredSpec === i ? "rgba(26,92,255,0.18)" : "rgba(0,0,0,0.04)"}`,
+                transform: hoveredSpec === i ? "translateY(-6px)" : "translateY(0)",
+                boxShadow: hoveredSpec === i ? "0 24px 60px rgba(26,92,255,0.1)" : "none",
+                transition: "all 0.3s cubic-bezier(0.34,1.56,0.64,1)",
+                cursor: "pointer", position: "relative",
+              }}
+            >
+              <div style={{ position: "absolute", top: 20, right: 20, fontSize: 12, fontWeight: 700, color: "#F59E0B", background: "#FFFBEB", borderRadius: 100, padding: "4px 10px" }}>
+                {s.rating}★
+              </div>
+              <div style={{ fontSize: 28, marginBottom: 24 }}>{s.icon}</div>
+              <div style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 20, fontWeight: 700, marginBottom: 10, letterSpacing: "-0.01em" }}>{s.name}</div>
+              <p style={{ fontSize: 14, color: "#6B6B80", lineHeight: 1.65, marginBottom: 24 }}>{s.desc}</p>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#1A5CFF", display: "flex", alignItems: "center", gap: hoveredSpec === i ? 8 : 4, transition: "gap 0.2s" }}>
+                Book Home Visit →
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ───────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto" }}>
+          <div style={{ marginBottom: 56 }}>
+            <SectionTag>⚡ Simple Process</SectionTag>
+            <SectionHeading centered={false}>How Healthko <ItalicSpan>works</ItalicSpan></SectionHeading>
+            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, maxWidth: 480 }}>Four steps from booking to better health.</p>
+          </div>
+
+          {STEPS.map((step, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              onHoverStart={() => setHoveredStep(i)}
+              onHoverEnd={() => setHoveredStep(null)}
+              style={{
+                display: "grid", gridTemplateColumns: "80px 1fr", gap: 32,
+                alignItems: "start", padding: "40px 0",
+                borderBottom: i < STEPS.length - 1 ? "1px solid rgba(0,0,0,0.06)" : "none",
+              }}
+            >
+              <div style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 48, fontWeight: 700, color: hoveredStep === i ? "#1A5CFF" : "rgba(0,0,0,0.08)", lineHeight: 1, transition: "color 0.3s" }}>
+                {step.num}
+              </div>
+              <div style={{ paddingTop: 8 }}>
+                <span style={{ display: "inline-block", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#1A5CFF", background: "#EEF3FF", borderRadius: 100, padding: "3px 10px", marginBottom: 12 }}>
+                  {step.phase}
+                </span>
+                <div style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 26, fontWeight: 700, marginBottom: 10, letterSpacing: "-0.025em" }}>{step.title}</div>
+                <p style={{ fontSize: 15, color: "#6B6B80", lineHeight: 1.7, maxWidth: 540 }}>{step.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+
+      {/* ── TESTIMONIALS ───────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 5%", background: "#fff" }}>
+        <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 64px" }}>
+          <SectionTag>❤️ Patient Stories</SectionTag>
+          <SectionHeading>Why patients <ItalicSpan>love us</ItalicSpan></SectionHeading>
+        </div>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3,1fr)", gap: 20 }}>
+          {TESTIMONIALS.map((t, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              whileHover={{ y: -4, boxShadow: "0 16px 48px rgba(26,92,255,0.07)", borderColor: "rgba(26,92,255,0.1)" }}
+              style={{ background: "#F5F6FA", borderRadius: 28, padding: 36, border: "1px solid rgba(0,0,0,0.04)", transition: "all 0.3s" }}
+            >
+              <div style={{ display: "flex", gap: 3, marginBottom: 20 }}>
+                {Array(t.rating).fill(null).map((_, j) => <span key={j} style={{ color: "#F59E0B", fontSize: 14 }}>★</span>)}
+              </div>
+              <p style={{ fontSize: 15, lineHeight: 1.75, color: "#3D3D50", marginBottom: 28, fontStyle: "italic" }}>"{t.text}"</p>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 12, background: "#EEF3FF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, color: "#1A5CFF" }}>{t.initials}</div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{t.name}</div>
+                  <div style={{ fontSize: 12, color: "#6B6B80" }}>{t.city}</div>
+                </div>
+                <div style={{ marginLeft: "auto", color: "#1A5CFF", fontSize: 18 }}>✓</div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── WHY US (LIGHT) ──────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 40 : 80, alignItems: "start" }}>
+          {/* Left */}
+          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+            <SectionTag>🛡️ Why Choose Us</SectionTag>
+            <SectionHeading centered={false}>Healthcare that <ItalicSpan>fits your life.</ItalicSpan></SectionHeading>
+            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, marginBottom: 40 }}>We've reimagined the entire experience — from search to prescription.</p>
+            {WHY_FEATURES.map((f, i) => (
+              <div
+                key={i}
+                onMouseEnter={() => setHoveredFeat(i)}
+                onMouseLeave={() => setHoveredFeat(null)}
+                style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "18px 20px", borderRadius: 16, marginBottom: 4, background: hoveredFeat === i ? "#F5F6FA" : "transparent", cursor: "pointer", transition: "background 0.2s" }}
+              >
+                <div style={{ width: 40, height: 40, background: hoveredFeat === i ? "#1A5CFF" : "#EEF3FF", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 18, transition: "background 0.2s" }}>{f.icon}</div>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: "#0D0D1A", marginBottom: 4 }}>{f.title}</div>
+                  <div style={{ fontSize: 13, color: "#6B6B80", lineHeight: 1.6 }}>{f.desc}</div>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* Right – Metric grid */}
+          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, paddingTop: 20 }}>
+            {METRICS.map((m, i) => (
+              <div key={i} style={{
+                borderRadius: 24, padding: "32px 28px",
+                minHeight: 180, display: "flex", flexDirection: "column", justifyContent: "space-between",
+                background: m.variant === "blue" ? "#1A5CFF" : m.variant === "indigo" ? "#4F46E5" : "#F5F6FA",
+                border: m.variant === "dark" ? "1px solid rgba(0,0,0,0.05)" : "none",
+              }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: m.variant === "dark" ? "#6B6B80" : "rgba(255,255,255,0.6)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{m.label}</div>
+                <div>
+                  <div style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: m.val.length > 4 ? 36 : 44, fontWeight: 700, color: m.variant === "dark" ? "#0D0D1A" : "#fff", lineHeight: 1, letterSpacing: "-0.03em", marginTop: 8 }}>{m.val}</div>
+                  <div style={{ fontSize: 12, color: m.variant === "dark" ? "#999" : "rgba(255,255,255,0.5)", marginTop: 6 }}>{m.sub}</div>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+
+      {/* ── FAQ ────────────────────────────────────────────────────────── */}
+      <section style={{ padding: "120px 5%", background: "#fff" }}>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 56 }}>
+            <SectionTag>❓ Questions</SectionTag>
+            <SectionHeading>Common <ItalicSpan>questions</ItalicSpan></SectionHeading>
+            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7 }}>Everything you need to know before your first visit.</p>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {FAQS.map((faq, i) => (
+              <div
+                key={i}
+                style={{ border: `1px solid ${openFaq === i ? "rgba(26,92,255,0.2)" : "rgba(0,0,0,0.07)"}`, borderRadius: 18, overflow: "hidden", transition: "border-color 0.2s" }}
+              >
+                <button
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px", background: "#fff", border: "none", cursor: "pointer", textAlign: "left" }}
+                >
+                  <span style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 16, fontWeight: 700, color: "#0D0D1A", letterSpacing: "-0.01em", paddingRight: 16 }}>{faq.q}</span>
+                  <div style={{ width: 32, height: 32, borderRadius: 10, background: openFaq === i ? "#1A5CFF" : "#F5F6FA", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 18, color: openFaq === i ? "#fff" : "#6B6B80", transform: openFaq === i ? "rotate(45deg)" : "none", transition: "all 0.25s" }}>+</div>
+                </button>
+                <AnimatePresence>
+                  {openFaq === i && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3 }} style={{ overflow: "hidden" }}
+                    >
+                      <div style={{ padding: "0 28px 22px", fontSize: 14, color: "#6B6B80", lineHeight: 1.75, borderTop: "1px solid #F5F6FA", paddingTop: 16 }}>{faq.a}</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/* ── FINAL DOWNLOAD CTA (Light Style) ─────────────────────── */}
+      <section style={{
+        padding: isMobile ? "80px 5% 60px" : "120px 5% 100px",
+        background: "#fff",
+        position: "relative",
+        overflow: "hidden",
+        color: "#0D0D1A",
+        borderTop: "1px solid rgba(0,0,0,0.05)"
+      }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
+
+          {/* Fanned-out iPhones Layout */}
+          <div style={{
+            display: "flex", justifyContent: "center", alignItems: "flex-end",
+            position: "relative",
+            height: isMobile ? 280 : 460,
+            marginBottom: isMobile ? 20 : 0,
+            perspective: "1000px",
+            width: "100%"
+          }}>
+            {/* Left Phone */}
+            <motion.div
+              initial={{ opacity: 0, x: -50, rotate: -20, scale: 0.8 }}
+              whileInView={{
+                opacity: 0.8,
+                x: isMobile ? "-100%" : "-150%",
+                rotate: -15,
+                scale: isMobile ? 0.75 : 0.9,
+                left: isMobile ? "calc(50% + 30px)" : "calc(50% + 80px)"
+              }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                width: isMobile ? 160 : 250, height: isMobile ? 320 : 500,
+                background: "#08080A", borderRadius: isMobile ? 24 : 44, padding: isMobile ? 4 : 7,
+                border: "1px solid rgba(0,0,0,0.1)",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+                position: "absolute", bottom: 0,
+                zIndex: 2, transformOrigin: "bottom center"
+              }}
+            >
+              <div style={{ width: "100%", height: "100%", background: "#000", borderRadius: isMobile ? 20 : 38, overflow: "hidden" }}>
+                <img src="/assets/screen2.png" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.8 }} />
+              </div>
+            </motion.div>
+
+            {/* Right Phone */}
+            <motion.div
+              initial={{ opacity: 0, x: 50, rotate: 20, scale: 0.8 }}
+              whileInView={{
+                opacity: 0.8,
+                x: isMobile ? "0%" : "50%",
+                rotate: 15,
+                scale: isMobile ? 0.75 : 0.9,
+                left: isMobile ? "calc(50% - 30px)" : "calc(50% - 80px)"
+              }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+              style={{
+                width: isMobile ? 160 : 250, height: isMobile ? 320 : 500,
+                background: "#08080A", borderRadius: isMobile ? 24 : 44, padding: isMobile ? 4 : 7,
+                border: "1px solid rgba(0,0,0,0.1)",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+                position: "absolute", bottom: 0,
+                zIndex: 2, transformOrigin: "bottom center"
+              }}
+            >
+              <div style={{ width: "100%", height: "100%", background: "#000", borderRadius: isMobile ? 20 : 38, overflow: "hidden" }}>
+                <img src="/assets/screen3.png" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.8 }} />
+              </div>
+            </motion.div>
+
+            {/* Center Phone */}
+            <motion.div
+              initial={{ opacity: 0, y: 100, scale: 0.9 }}
+              whileInView={{ opacity: 1, y: 0, scale: isMobile ? 0.85 : 1, left: "50%", x: "-50%" }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                width: isMobile ? 180 : 280, height: isMobile ? 370 : 580,
+                background: "#08080A", borderRadius: isMobile ? 28 : 48, padding: isMobile ? 5 : 8,
+                boxShadow: "0 40px 100px rgba(0,0,0,0.15)",
+                border: "1.5px solid rgba(255,255,255,0.12)",
+                position: "absolute", bottom: isMobile ? -10 : 0,
+                zIndex: 10
+              }}
+            >
+              {/* Dynamic Island */}
+              <div style={{
+                position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)",
+                width: isMobile ? 60 : 80, height: isMobile ? 18 : 24, background: "#000", borderRadius: 20, zIndex: 20
+              }} />
+              <div style={{ width: "100%", height: "100%", background: "#000", borderRadius: isMobile ? 24 : 40, overflow: "hidden" }}>
+                <img src="/assets/screen1.png" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Text & Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            style={{
+              position: "relative", zIndex: 30,
+              paddingTop: isMobile ? 40 : 60,
+            }}
+          >
+            <h2 style={{
+              fontFamily: "'Familjen Grotesk', 'Arial Black', sans-serif",
+              fontSize: isMobile ? "32px" : "clamp(36px, 4.5vw, 62px)",
+              fontWeight: 800, color: "#0D0D1A",
+              lineHeight: 1.05, letterSpacing: "-0.04em",
+              marginBottom: 20, maxWidth: 860, margin: "0 auto 20px"
+            }}>
+              Get expert health care in minutes. <br />Download Healthko!
+            </h2>
+            <p style={{ fontSize: isMobile ? 15 : 18, color: "#6B6B80", fontWeight: 400, marginBottom: 44, letterSpacing: "-0.01em", maxWidth: 600, margin: "0 auto 44px" }}>
+              Thousands already trust Healthko for professional care at their doorstep.
+              Join the healthcare revolution today.
+            </p>
+
+            {/* Download Badges */}
+            <div style={{ display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+              <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                style={{ background: "#111", borderRadius: 12, padding: "2px", display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.1)" }}
+              >
+                <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" style={{ height: isMobile ? 40 : 48 }} />
+              </motion.a>
+              <motion.a href="#" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                style={{ background: "#111", borderRadius: 12, padding: "2px", display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.1)" }}
+              >
+                <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store" style={{ height: isMobile ? 40 : 48 }} />
+              </motion.a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+      {/* ── FOOTER ─────────────────────────────────────────────────────── */}
+      <footer style={{ background: "#fff", padding: "72px 5% 36px", borderTop: "1px solid rgba(0,0,0,0.08)" }}>
+        <div style={{
+          maxWidth: 1100, margin: "0 auto",
+          display: "grid",
+          gridTemplateColumns: isMobile ? "1fr" : "1.5fr 1fr 1fr 1fr",
+          gap: isMobile ? 40 : 60,
+          paddingBottom: 56,
+          borderBottom: "1px solid rgba(0,0,0,0.05)"
+        }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <div style={{ width: 32, height: 32, background: "#1A5CFF", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 14 }}>H</div>
+              <span style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 18, fontWeight: 700, color: "#0D0D1A" }}>Healthko</span>
+            </div>
+            <p style={{ fontSize: 13, color: "#6B6B80", lineHeight: 1.7, maxWidth: 220 }}>India's fastest home doctor service. Professional care at your doorstep, 24/7.</p>
+          </div>
+          {[
+            { title: "Services", links: ["General Physician", "Pediatrician", "Cardiologist", "Dermatologist"] },
+            { title: "Company", links: ["About us", "Careers", "Blog", "Press"] },
+            { title: "Support", links: ["Help Center", "Contact", "Safety", "Privacy"] },
+          ].map((col) => (
+            <div key={col.title}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#0D0D1A", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 20, opacity: 0.4 }}>{col.title}</div>
+              <div className="flex flex-col gap-2">
+                {col.links.map(l => (
+                  <span key={l} style={{ display: "block", fontSize: 13, color: "#6B6B80", cursor: "pointer", transition: "color 0.2s" }}
+                    onMouseEnter={e => e.target.style.color = "#1A5CFF"}
+                    onMouseLeave={e => e.target.style.color = "#6B6B80"}>{l}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ maxWidth: 1100, margin: "32px auto 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 12, color: "#999" }}>© 2026 Healthko Healthcare Technologies Pvt. Ltd.</span>
+          <div style={{ display: "flex", gap: 10 }}>
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} style={{ width: 34, height: 34, border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "all 0.2s" }}
+                onMouseEnter={e => { e.currentTarget.style.background = "#F5F6FA"; e.currentTarget.style.borderColor = "#F5F6FA" }}
+                onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)" }}>
+                <div style={{ width: 12, height: 12, background: "rgba(0,0,0,0.15)", borderRadius: 2 }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </footer>
+
+      {/* ── MOBILE MENU ────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: "100%" }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            style={{ position: "fixed", inset: 0, zIndex: 200, background: "#fff", display: "flex", flexDirection: "column", padding: 32 }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 48 }}>
+              <span style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 22, fontWeight: 700 }}>Healthko</span>
+              <button onClick={() => setMenuOpen(false)} style={{ background: "#F5F6FA", border: "none", borderRadius: 12, width: 40, height: 40, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X /></button>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              {["Why us", "Services", "How it works", "FAQs"].map(l => (
+                <span key={l} onClick={() => setMenuOpen(false)} style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 36, fontWeight: 700, letterSpacing: "-0.025em", cursor: "pointer" }}>{l}</span>
+              ))}
+            </div>
+            <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
+              <button style={{ background: "#1A5CFF", color: "#fff", border: "none", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Book a Doctor</button>
+              <button style={{ background: "transparent", color: "#0D0D1A", border: "1.5px solid rgba(0,0,0,0.12)", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Sign in</button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Global pulse animation */}
+      <style>{`@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}`}</style>
+    </div>
+  );
+}

@@ -115,6 +115,23 @@ export default function Home() {
   const [hoveredStep, setHoveredStep] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
 
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      const offset = 80;
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = element.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth"
+      });
+      setMenuOpen(false);
+    }
+  };
+
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
@@ -159,9 +176,15 @@ export default function Home() {
 
             {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-2">
-              {["Why us", "Services"].map(l => (
-                <span key={l} className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all">
-                  {l}
+              {[
+                { label: "Why us", id: "why-us" },
+                { label: "Services", id: "services" }
+              ].map(l => (
+                <span key={l.id} 
+                  onClick={() => scrollToSection(l.id)}
+                  className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all"
+                >
+                  {l.label}
                 </span>
               ))}
             </div>
@@ -178,9 +201,15 @@ export default function Home() {
           {/* Right Side: Links & Mobile Toggle (Balanced with flex-1) */}
           <div className="flex-1 flex items-center justify-end gap-2">
             <div className="hidden md:flex items-center gap-2">
-              {["How it works", "FAQs"].map(l => (
-                <span key={l} className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all">
-                  {l}
+              {[
+                { label: "How it works", id: "how-it-works" },
+                { label: "FAQs", id: "faqs" }
+              ].map(l => (
+                <span key={l.id} 
+                  onClick={() => scrollToSection(l.id)}
+                  className="text-[20px] font-semibold text-[#6B6B80] px-4 py-2 rounded-full cursor-pointer hover:bg-[#F5F6FA] hover:text-[#0D0D1A] transition-all"
+                >
+                  {l.label}
                 </span>
               ))}
             </div>
@@ -450,7 +479,7 @@ export default function Home() {
       </section>
 
       {/* ── SPECIALTIES ────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 5%", background: "#fff" }}>
+      <section id="services" style={{ padding: "120px 5%", background: "#fff" }}>
         <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 64px" }}>
           <SectionTag>🩺 Our Services</SectionTag>
           <SectionHeading><ItalicSpan>Specialists</ItalicSpan> for every need</SectionHeading>
@@ -490,7 +519,7 @@ export default function Home() {
       </section>
 
       {/* ── HOW IT WORKS ───────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+      <section id="how-it-works" style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
         <div style={{ maxWidth: 960, margin: "0 auto" }}>
           <div style={{ marginBottom: 56 }}>
             <SectionTag>⚡ Simple Process</SectionTag>
@@ -578,7 +607,7 @@ export default function Home() {
       </section>
 
       {/* ── WHY US (LIGHT) ──────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+      <section id="why-us" style={{ padding: "120px 5%", background: "#fff", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 40 : 80, alignItems: "start" }}>
           {/* Left */}
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
@@ -624,7 +653,7 @@ export default function Home() {
 
 
       {/* ── FAQ ────────────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px 5%", background: "#fff" }}>
+      <section id="faqs" style={{ padding: "120px 5%", background: "#fff" }}>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 40 }}>
             <SectionTag>❓ Questions</SectionTag>
@@ -883,8 +912,13 @@ export default function Home() {
               <button onClick={() => setMenuOpen(false)} style={{ background: "#F5F6FA", border: "none", borderRadius: 12, width: 40, height: 40, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X /></button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-              {["Why us", "Services", "How it works", "FAQs"].map(l => (
-                <span key={l} onClick={() => setMenuOpen(false)} style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 36, fontWeight: 700, letterSpacing: "-0.025em", cursor: "pointer" }}>{l}</span>
+              {[
+                { label: "Why us", id: "why-us" },
+                { label: "Services", id: "services" },
+                { label: "How it works", id: "how-it-works" },
+                { label: "FAQs", id: "faqs" }
+              ].map(l => (
+                <span key={l.id} onClick={() => scrollToSection(l.id)} style={{ fontFamily: "'Familjen Grotesk',sans-serif", fontSize: 36, fontWeight: 700, letterSpacing: "-0.025em", cursor: "pointer" }}>{l.label}</span>
               ))}
             </div>
             <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12 }}>

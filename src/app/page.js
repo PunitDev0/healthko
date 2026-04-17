@@ -6,31 +6,32 @@ import {
   Search, MapPin, Stethoscope, Clock, Smartphone, Menu, X,
   Zap, Activity, Heart, Baby, Star, Play, ArrowRight,
   CheckCircle, CalendarCheck, Award, Users, TrendingUp,
-  Brain, Bone, ChevronDown, Shield, User
+  Brain, Bone, ChevronDown, Shield, User, Mail, Phone
 } from "lucide-react";
+import Link from "next/link";
 
 // ─── DATA ──────────────────────────────────────────────────────────────────
 const CITIES = ["Mumbai", "Delhi NCR", "Bengaluru", "Hyderabad", "Pune", "Chennai"];
 
 const SPECIALTIES = [
-  { name: "General Physician", icon: <Stethoscope size={28} />, desc: "Expert diagnosis for fever, flu, and overall wellness consultations at home.", rating: "4.9", bg: "linear-gradient(135deg, #F0F4FF 0%, #E0E7FF 100%)", iconBg: "#1A5CFF", iconColor: "#fff" },
-  { name: "Pediatrician", icon: <Baby size={28} />, desc: "Specialized care for infants, children, and adolescents with gentle expertise.", rating: "4.8", bg: "linear-gradient(135deg, #FFF5F0 0%, #FFE4E0 100%)", iconBg: "#FF6B2C", iconColor: "#fff" },
-  { name: "Laboratory Tests", icon: <Activity size={28} />, desc: "Professional sample collection at home for accurate and timely lab diagnostics.", rating: "4.9", bg: "linear-gradient(135deg, #F0FFF8 0%, #D1FAE5 100%)", iconBg: "#10B981", iconColor: "#fff" },
-  { name: "Online Pharmacy", icon: <Zap size={28} />, desc: "Order essential medicines and healthcare products delivered straight to your door.", rating: "4.7", bg: "linear-gradient(135deg, #FDF4FF 0%, #F5D0FE 100%)", iconBg: "#D946EF", iconColor: "#fff" },
-  { name: "Neurologist", icon: <Brain size={28} />, desc: "Expert care for brain, spine, and nervous system conditions with precision.", rating: "4.8", bg: "linear-gradient(135deg, #FFFBF0 0%, #FEF3C7 100%)", iconBg: "#F59E0B", iconColor: "#fff" },
-  { name: "Cardiologist", icon: <Heart size={28} />, desc: "Comprehensive heart health checks and specialized diagnostic tests at home.", rating: "4.9", bg: "linear-gradient(135deg, #F0F8FF 0%, #DBEAFE 100%)", iconBg: "#3B82F6", iconColor: "#fff" },
+  { name: "Doctor Consultation", icon: <Stethoscope size={28} />, desc: "Expert online and in-clinic medical appointments with verified doctors.", rating: "4.9", bg: "linear-gradient(135deg, #F0F4FF 0%, #E0E7FF 100%)", iconBg: "#1A5CFF", iconColor: "#fff" },
+  { name: "Home Healthcare", icon: <Heart size={28} />, desc: "Professional doctor visits, nursing care, and dedicated elderly care at your home.", rating: "4.8", bg: "linear-gradient(135deg, #FFF5F0 0%, #FFE4E0 100%)", iconBg: "#FF6B2C", iconColor: "#fff" },
+  { name: "Medicine Delivery", icon: <Zap size={28} />, desc: "Handy prescription-based medicine delivery delivered straight to your doorstep.", rating: "4.9", bg: "linear-gradient(135deg, #F0FFF8 0%, #D1FAE5 100%)", iconBg: "#10B981", iconColor: "#fff" },
+  { name: "Diagnostic Services", icon: <Activity size={28} />, desc: "Convenient lab tests and comprehensive health checkups conducted at your home.", rating: "4.7", bg: "linear-gradient(135deg, #FDF4FF 0%, #F5D0FE 100%)", iconBg: "#D946EF", iconColor: "#fff" },
+  { name: "Digital Healthcare", icon: <Shield size={28} />, desc: "Secure digital health records and seamless appointment tracking for your family.", rating: "4.8", bg: "linear-gradient(135deg, #FFFBF0 0%, #FEF3C7 100%)", iconBg: "#F59E0B", iconColor: "#fff" },
 ];
 
 const STEPS = [
-  { num: "01", phase: "Access", title: "Open the App", desc: "Download the Healthko app and sign in to access a full suite of medical services at your fingertips.", icon: <Smartphone size={24} /> },
-  { num: "02", phase: "Selection", title: "Add Your Service", desc: "Choose from Home Doctor Visits, Live Consultations, Lab Tests, or Order Essential Medicines.", icon: <Activity size={24} /> },
-  { num: "03", phase: "Booking", title: "Place Your Order", desc: "Confirm your booking with a single tap. Choose instant care or schedule a visit for a later window.", icon: <CalendarCheck size={24} /> },
-  { num: "04", phase: "Fulfillment", title: "Expert Arrival", desc: "For house visits and lab tests, our certified experts arrive at your doorstep on your scheduled date.", icon: <MapPin size={24} /> },
+  { num: "01", phase: "Onboarding", title: "Sign Up / Login", desc: "Create your account to access a full suite of medical services at your fingertips.", icon: <User size={24} /> },
+  { num: "02", phase: "Selection", title: "Choose Service", desc: "Select from online consultation, medicine delivery, or professional home care services.", icon: <Activity size={24} /> },
+  { num: "03", phase: "Action", title: "Book / Upload", desc: "Book your appointment instantly or upload your prescription to order essential medicines.", icon: <CalendarCheck size={24} /> },
+  { num: "04", phase: "Service", title: "Get Service", desc: "Receive your doctor consultation or home medical service at your preferred time and location.", icon: <Stethoscope size={24} /> },
+  { num: "05", phase: "Care", title: "Follow-Up", desc: "Track your health records and easily schedule follow-up appointments for continuous care.", icon: <TrendingUp size={24} /> },
 ];
 
 const STATS = [
   { num: "50", unit: "K+", label: "Patients Served" },
-  { num: "12", unit: "min", label: "Average Arrival" },
+  { num: "60", unit: "min", label: "Average Arrival" },
   { num: "98", unit: "%", label: "Satisfaction Rate" },
   { num: "500", unit: "+", label: "Verified Doctors" },
 ];
@@ -42,24 +43,33 @@ const TESTIMONIALS = [
 ];
 
 const FAQS = [
-  { q: "How quickly do services arrive?", a: "For emergency care, our average arrival time is 12 minutes. Medical experts are dispatched from the nearest location using live GPS tracking." },
-  { q: "Are all doctors verified?", a: "Yes. Every doctor on Healthko is MCI-certified and goes through a thorough background and credential verification process." },
-  { q: "What areas do you currently serve?", a: "We are currently live in Mumbai, Delhi NCR, Bengaluru, Hyderabad, Pune, and Chennai — with more cities launching soon." },
-  { q: "Is it available 24/7?", a: "Absolutely. Healthko operates round the clock, 365 days a year. Medical emergencies don't follow office hours — neither do we." },
-  { q: "How much do Healthko services cost?", a: "Pricing varies by specialty and service. Consultations start at ₹499. You'll see exact pricing for visits, tests, or medicines before confirming in the app." },
+  { q: "What is HealthKo?", a: "A digital healthcare platform offering consultations and home services." },
+  { q: "How can I book a doctor?", a: "Book via app or website." },
+  { q: "Do you provide home services?", a: "Yes, including doctor visits and nursing care." },
+  { q: "Is HealthKo available 24/7?", a: "Yes, services are available 24×7." },
+  { q: "How quickly can a doctor reach my home?", a: "Usually within 60 minutes." },
+  { q: "Are professionals verified?", a: "Yes, through a strict multi-level verification process." },
+  { q: "What kind of professionals are available?", a: "Experienced doctors, nurses, and caregivers." },
+  { q: "Is online consultation safe?", a: "Yes, secure and with verified doctors." },
+  { q: "How can I order medicines?", a: "Upload prescription and order online." },
+  { q: "Are services available in my city?", a: "Expanding across India." },
+  { q: "What if I need urgent help?", a: "Contact support for quick assistance." },
+  { q: "How do I contact support?", a: "Via phone, email, or app support." },
 ];
 
 const WHY_FEATURES = [
-  { icon: <Award className="text-blue-600" />, title: "MCI-Certified Doctors Only", desc: "Every doctor is background-checked, verified, and rated by real patients." },
-  { icon: <MapPin className="text-blue-600" />, title: "Real-time GPS Tracking", desc: "Watch your doctor's live location from dispatch to your doorstep." },
-  { icon: <Brain className="text-blue-600" />, title: "Digital Health Records", desc: "All prescriptions, reports, and history saved and accessible instantly." },
-  { icon: <Clock className="text-blue-600" />, title: "24/7 Round-the-clock", desc: "Medical emergencies don't follow office hours. Neither do we." },
+  { icon: <Award className="text-blue-600" />, title: "Convenience First", desc: "Access premium healthcare services from the total comfort and safety of your own home." },
+  { icon: <Shield className="text-blue-600" />, title: "Trusted Medical Network", desc: "Every doctor and professional on our platform is thoroughly verified and credentialed." },
+  { icon: <Clock className="text-blue-600" />, title: "Fast & Reliable Service", desc: "We prioritize quick response times and timely care for all your family's medical needs." },
+  { icon: <CheckCircle className="text-blue-600" />, title: "Affordable Healthcare", desc: "Experience high-quality healthcare with transparent, reasonable, and competitive pricing." },
+  { icon: <MapPin className="text-blue-600" />, title: "Pan-India Reach", desc: "We are rapidly expanding our trusted services across major cities throughout India." },
+  { icon: <Brain className="text-blue-600" />, title: "Tech-Driven Platform", desc: "Seamless booking and digital health record management through our advanced platform." },
 ];
 
 const METRICS = [
-  { label: "Avg Arrival", val: "12", unit: "min", sub: "Fastest in India", variant: "blue" },
+  { label: "Avg Arrival", val: "60", unit: "min", sub: "Quick & Reliable", variant: "blue" },
   { label: "Patient Rating", val: "4.9", unit: "", sub: "From 50K+ reviews", variant: "dark" },
-  { label: "Active Doctors", val: "500+", unit: "", sub: "Across 6 cities", variant: "dark" },
+  { label: "Active Doctors", val: "500+", unit: "", sub: "Across India", variant: "dark" },
   { label: "Availability", val: "24/7", unit: "", sub: "All 365 days", variant: "indigo" },
 ];
 
@@ -255,7 +265,7 @@ export default function Home() {
           {[
             { label: "Doctor Verified", icon: <CheckCircle size={14} />, iconBg: "#DCFCE7", iconColor: "#16A34A", style: { top: 60, left: -50 } },
             { label: "Live Tracking", icon: <MapPin size={14} />, iconBg: "#DBEAFE", iconColor: "#1D4ED8", style: { top: 160, right: -50 } },
-            { label: "Avg. 12 mins", icon: <Clock size={14} />, iconBg: "#FEF9C3", iconColor: "#D97706", style: { bottom: 120, left: -40 } },
+            { label: "Avg. 60 mins", icon: <Clock size={14} />, iconBg: "#FEF9C3", iconColor: "#D97706", style: { bottom: 120, left: -40 } },
           ].map((fb, i) => (
             <motion.div
               key={i}
@@ -573,8 +583,8 @@ export default function Home() {
           {/* Left */}
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <SectionTag>🛡️ Why Choose Us</SectionTag>
-            <SectionHeading centered={false}>Healthcare that <ItalicSpan>fits your life.</ItalicSpan></SectionHeading>
-            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, marginBottom: 40 }}>We've reimagined the entire experience — from search to prescription.</p>
+            <SectionHeading centered={false}>Why Choose <ItalicSpan>HealthKo</ItalicSpan></SectionHeading>
+            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, marginBottom: 40 }}>At HealthKo, we are redefining healthcare by making it simple, accessible, and reliable for everyone.</p>
             {WHY_FEATURES.map((f, i) => (
               <div
                 key={i}
@@ -766,11 +776,10 @@ export default function Home() {
               lineHeight: 1.05, letterSpacing: "-0.04em",
               marginBottom: 20, maxWidth: 860, margin: "0 auto 20px"
             }}>
-              Get expert health care in minutes. <br />Download Healthko!
+              Download Our App
             </h2>
             <p style={{ fontSize: isMobile ? 15 : 18, color: "#6B6B80", fontWeight: 400, marginBottom: 44, letterSpacing: "-0.01em", maxWidth: 600, margin: "0 auto 44px" }}>
-              Thousands already trust Healthko for professional care at their doorstep.
-              Join the healthcare revolution today.
+              Experience seamless healthcare at your fingertips. Our app is available on Android and iOS, bringing professional medical services directly to your doorstep.
             </p>
 
             {/* Download Badges */}
@@ -807,27 +816,48 @@ export default function Home() {
                 style={{ height: 36, width: "auto", objectFit: "contain" }}
               />
             </div>
-            <p style={{ fontSize: 13, color: "#6B6B80", lineHeight: 1.7, maxWidth: 220 }}>India's fastest home doctor service. Professional care at your doorstep, 24/7.</p>
+            <p style={{ fontSize: 13, color: "#6B6B80", lineHeight: 1.7, maxWidth: 220, marginBottom: 12 }}>India's fastest home doctor service. Professional care at your doorstep, 24/7.</p>
+            <div style={{ fontSize: 12, color: "#999", display: "flex", flexDirection: "column", gap: 4 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={14} /> Uttam Nagar, Delhi</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Phone size={14} /> 7870284914</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Mail size={14} /> support@healthko.in</div>
+            </div>
           </div>
           {[
-            { title: "Services", links: ["General Physician", "Pediatrician", "Cardiologist", "Dermatologist"] },
-            { title: "Company", links: ["About us", "Careers", "Blog", "Press"] },
-            { title: "Support", links: ["Help Center", "Contact", "Safety", "Privacy"] },
+            { title: "Services", links: ["Home visit", "Video Consultation", "lab test at home", "Pharmacy"] },
+            { title: "Company", links: ["About us", "Careers", "Safety"] },
+            { title: "Support", links: ["Contact", "Privacy", "Terms", "Refund Policy"] },
           ].map((col) => (
             <div key={col.title}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#0D0D1A", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 20, opacity: 0.4 }}>{col.title}</div>
               <div className="flex flex-col gap-2">
-                {col.links.map(l => (
-                  <span key={l} style={{ display: "block", fontSize: 13, color: "#6B6B80", cursor: "pointer", transition: "color 0.2s" }}
-                    onMouseEnter={e => e.target.style.color = "#1A5CFF"}
-                    onMouseLeave={e => e.target.style.color = "#6B6B80"}>{l}</span>
-                ))}
+                {col.links.map(l => {
+                  let href = "#";
+                  if (l === "About us") href = "/about";
+                  if (l === "Privacy") href = "/privacy";
+                  if (l === "Terms") href = "/terms";
+                  if (l === "Refund Policy") href = "/refund";
+                  if (l === "Careers") href = "mailto:career@healthko.in";
+                  if (l === "Contact") href = "mailto:support@healthko.in";
+
+                  const isExternal = href.startsWith("mailto:");
+
+                  return isExternal ? (
+                    <a key={l} href={href} style={{ display: "block", fontSize: 13, color: "#6B6B80", cursor: "pointer", transition: "color 0.2s", textDecoration: "none" }}
+                      onMouseEnter={e => e.target.style.color = "#1A5CFF"}
+                      onMouseLeave={e => e.target.style.color = "#6B6B80"}>{l}</a>
+                  ) : (
+                    <Link href={href} key={l} style={{ display: "block", fontSize: 13, color: "#6B6B80", cursor: "pointer", transition: "color 0.2s", textDecoration: "none" }}
+                      onMouseEnter={e => e.target.style.color = "#1A5CFF"}
+                      onMouseLeave={e => e.target.style.color = "#6B6B80"}>{l}</Link>
+                  );
+                })}
               </div>
             </div>
           ))}
         </div>
         <div style={{ maxWidth: 1100, margin: "32px auto 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 12, color: "#999" }}>© 2026 Healthko Healthcare Technologies Pvt. Ltd.</span>
+          <span style={{ fontSize: 12, color: "#999" }}>© 2026 AHS Healthcare Private Limited</span>
           <div style={{ display: "flex", gap: 10 }}>
             {[0, 1, 2, 3].map(i => (
               <div key={i} style={{ width: 34, height: 34, border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "all 0.2s" }}
@@ -858,8 +888,8 @@ export default function Home() {
               ))}
             </div>
             <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
-              <button style={{ background: "#1A5CFF", color: "#fff", border: "none", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Book a Doctor</button>
-              <button style={{ background: "transparent", color: "#0D0D1A", border: "1.5px solid rgba(0,0,0,0.12)", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Sign in</button>
+              <button style={{ background: "#1A5CFF", color: "#fff", border: "none", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Get on Android</button>
+              <button style={{ background: "transparent", color: "#0D0D1A", border: "1.5px solid rgba(0,0,0,0.12)", borderRadius: 14, padding: "16px 28px", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Get on iOS</button>
             </div>
           </motion.div>
         )}

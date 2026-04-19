@@ -6,7 +6,8 @@ import {
   Search, MapPin, Stethoscope, Clock, Smartphone, Menu, X,
   Zap, Activity, Heart, Baby, Star, Play, ArrowRight,
   CheckCircle, CalendarCheck, Award, Users, TrendingUp,
-  Brain, Bone, ChevronDown, Shield, User, Mail, Phone
+  Brain, Bone, ChevronDown, Shield, User, Mail, Phone,
+  Instagram, Linkedin, Facebook, Twitter
 } from "lucide-react";
 import Link from "next/link";
 
@@ -31,7 +32,7 @@ const STEPS = [
 
 const STATS = [
   { num: "50", unit: "K+", label: "Patients Served" },
-  { num: "60", unit: "min", label: "Average Arrival" },
+  { num: "20", unit: "min", label: "Average Arrival" },
   { num: "98", unit: "%", label: "Satisfaction Rate" },
   { num: "500", unit: "+", label: "Verified Doctors" },
 ];
@@ -47,7 +48,7 @@ const FAQS = [
   { q: "How can I book a doctor?", a: "Book via app or website." },
   { q: "Do you provide home services?", a: "Yes, including doctor visits and nursing care." },
   { q: "Is HealthKo available 24/7?", a: "Yes, services are available 24×7." },
-  { q: "How quickly can a doctor reach my home?", a: "Usually within 60 minutes." },
+  { q: "How quickly can a doctor reach my home?", a: "Usually within 20 minutes." },
   { q: "Are professionals verified?", a: "Yes, through a strict multi-level verification process." },
   { q: "What kind of professionals are available?", a: "Experienced doctors, nurses, and caregivers." },
   { q: "Is online consultation safe?", a: "Yes, secure and with verified doctors." },
@@ -67,7 +68,7 @@ const WHY_FEATURES = [
 ];
 
 const METRICS = [
-  { label: "Avg Arrival", val: "60", unit: "min", sub: "Quick & Reliable", variant: "blue" },
+  { label: "Avg Arrival", val: "20", unit: "min", sub: "Quick & Reliable", variant: "blue" },
   { label: "Patient Rating", val: "4.9", unit: "", sub: "From 50K+ reviews", variant: "dark" },
   { label: "Active Doctors", val: "500+", unit: "", sub: "Across India", variant: "dark" },
   { label: "Availability", val: "24/7", unit: "", sub: "All 365 days", variant: "indigo" },
@@ -294,7 +295,7 @@ export default function Home() {
           {[
             { label: "Doctor Verified", icon: <CheckCircle size={14} />, iconBg: "#DCFCE7", iconColor: "#16A34A", style: { top: 60, left: -50 } },
             { label: "Live Tracking", icon: <MapPin size={14} />, iconBg: "#DBEAFE", iconColor: "#1D4ED8", style: { top: 160, right: -50 } },
-            { label: "Avg. 60 mins", icon: <Clock size={14} />, iconBg: "#FEF9C3", iconColor: "#D97706", style: { bottom: 120, left: -40 } },
+            { label: "Avg. 20 mins", icon: <Clock size={14} />, iconBg: "#FEF9C3", iconColor: "#D97706", style: { bottom: 120, left: -40 } },
           ].map((fb, i) => (
             <motion.div
               key={i}
@@ -888,12 +889,42 @@ export default function Home() {
         <div style={{ maxWidth: 1100, margin: "32px auto 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 12, color: "#999" }}>© 2026 AHS Healthcare Private Limited</span>
           <div style={{ display: "flex", gap: 10 }}>
-            {[0, 1, 2, 3].map(i => (
-              <div key={i} style={{ width: 34, height: 34, border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "all 0.2s" }}
-                onMouseEnter={e => { e.currentTarget.style.background = "#F5F6FA"; e.currentTarget.style.borderColor = "#F5F6FA" }}
-                onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)" }}>
-                <div style={{ width: 12, height: 12, background: "rgba(0,0,0,0.15)", borderRadius: 2 }} />
-              </div>
+            {[
+              { icon: <Instagram size={18} />, url: "https://www.instagram.com/healthko_care?igsh=YjVnMzBlMzFsNDlh" },
+              { icon: <Twitter size={18} />, url: "https://x.com/healthko_care" },
+              { icon: <Linkedin size={18} />, url: "https://www.linkedin.com/company/healthko-official/" },
+              { icon: <Facebook size={18} />, url: "https://www.facebook.com/share/17TCEVFabc/" },
+            ].map((social, i) => (
+              <a
+                key={i}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  width: 38, height: 38,
+                  border: "1px solid rgba(0,0,0,0.08)",
+                  borderRadius: 12,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  cursor: "pointer", transition: "all 0.3s cubic-bezier(0.23, 1, 0.32, 1)",
+                  color: "#6B6B80",
+                  textDecoration: "none"
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.background = "#1A5CFF";
+                  e.currentTarget.style.borderColor = "#1A5CFF";
+                  e.currentTarget.style.color = "#fff";
+                  e.currentTarget.style.transform = "translateY(-3px)";
+                  e.currentTarget.style.boxShadow = "0 8px 16px rgba(26,92,255,0.2)";
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.background = "transparent";
+                  e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)";
+                  e.currentTarget.style.color = "#6B6B80";
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}>
+                {social.icon}
+              </a>
             ))}
           </div>
         </div>

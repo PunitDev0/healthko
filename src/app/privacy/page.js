@@ -69,7 +69,14 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h3 className="text-lg font-bold text-[#0D0D1A] mb-4">6. User Rights</h3>
+              <h3 className="text-lg font-bold text-[#0D0D1A] mb-4">6. Data Retention</h3>
+              <p className="mb-4">We retain personal information only for as long as necessary to provide our services, comply with legal obligations, resolve disputes, and enforce our agreements.</p>
+              <p className="mb-4">User account information is retained while the account remains active. If a user requests account deletion, personal data will be deleted or anonymized within 30 days, except where retention is required by law.</p>
+              <p>Medical records and healthcare-related information may be retained for a longer period where required under applicable healthcare regulations and legal obligations.</p>
+            </section>
+
+            <section>
+              <h3 className="text-lg font-bold text-[#0D0D1A] mb-4">7. User Rights</h3>
               <p>Users have the right to request access to their data, ask for corrections, or request deletion of their account information at any time via our support channels.</p>
             </section>
 

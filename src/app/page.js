@@ -868,7 +868,7 @@ export default function Home() {
                   if (l === "Terms") href = "/terms";
                   if (l === "Refund Policy") href = "/refund";
                   if (l === "Careers") href = "mailto:career@healthko.in";
-                  if (l === "Contact") href = "mailto:support@healthko.in";
+                  if (l === "Contact") href = "/contact";
 
                   const isExternal = href.startsWith("mailto:");
 

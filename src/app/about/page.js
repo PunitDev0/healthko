@@ -114,8 +114,15 @@ export default function AboutPage() {
         </motion.div>
       </main>
 
-      <footer className="border-t border-black/5 py-12 px-8 text-center text-sm text-gray-500">
+      <footer className="border-t border-black/5 py-12 px-8 text-center text-sm text-gray-500 bg-white">
         <p>© 2026 AHS Healthcare Private Limited. All rights reserved.</p>
+        <div className="flex items-center justify-center gap-6 mt-4 text-xs text-gray-400">
+          <Link href="/" className="hover:text-blue-600 transition-colors">Home</Link>
+          <Link href="/contact" className="hover:text-blue-600 transition-colors">Contact Us</Link>
+          <Link href="/privacy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-blue-600 transition-colors">Terms of Service</Link>
+          <Link href="/refund" className="hover:text-blue-600 transition-colors">Refund Policy</Link>
+        </div>
       </footer>
     </div>
   );

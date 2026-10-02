@@ -245,13 +245,26 @@ export default function ContactPage() {
             <div className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-6 rounded-2xl shadow-md">
               <h4 style={{ fontFamily: "'Familjen Grotesk', sans-serif" }} className="text-lg font-bold mb-2">Need a Doctor Right Now?</h4>
               <p className="text-xs text-blue-100 mb-4 leading-relaxed">Download the HealthKo App for 10-minute doctor home delivery.</p>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <a href="tel:7870284914" className="bg-white text-blue-600 text-xs font-bold py-2.5 px-4 rounded-xl hover:bg-blue-50 transition-colors no-underline">
                   Call Helpline
                 </a>
-                <Link href="/" className="text-white text-xs font-bold underline hover:text-blue-200 transition-colors">
-                  Explore App Features →
-                </Link>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.healthko.client_app&hl=en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-bold py-2.5 px-3.5 rounded-xl transition-colors no-underline"
+                >
+                  Android App
+                </a>
+                <a
+                  href="https://apps.apple.com/in/app/healthko/id6801448217"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-bold py-2.5 px-3.5 rounded-xl transition-colors no-underline"
+                >
+                  iOS App
+                </a>
               </div>
             </div>
           </motion.div>

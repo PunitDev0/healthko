@@ -138,7 +138,7 @@ const PATIENT_APP_LINKS = {
 
 const DOCTOR_APP_LINKS = {
   android: "https://play.google.com/store/apps/details?id=com.healthko.doctor_app",
-  ios: "https://apps.apple.com/app/healthko-doctor/id6470000000",
+  ios: "https://apps.apple.com/in/app/healthko-pro-for-professionals/id6797877196",
 };
 
 const FAQS = [

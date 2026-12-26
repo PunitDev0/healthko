@@ -23,15 +23,26 @@ export default function ContactPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The form has no backend: it opens WhatsApp to the HealthKo team with the
+  // details filled in, so the enquiry actually reaches someone.
+  const whatsappLink = () => {
+    const text = [
+      "Hello HealthKo, I have an enquiry.",
+      `Name: ${formData.name}`,
+      `Phone: ${formData.phone}`,
+      formData.email && `Email: ${formData.email}`,
+      `Topic: ${formData.subject}`,
+      `Message: ${formData.message}`,
+    ].filter(Boolean).join("\n");
+    return `https://wa.me/919818381295?text=${encodeURIComponent(text)}`;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-
-    // Simulate form submission delay
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 800);
+    window.open(whatsappLink(), "_blank", "noopener,noreferrer");
+    setIsSubmitting(false);
+    setIsSubmitted(true);
   };
 
   const handleReset = () => {
@@ -50,9 +61,9 @@ export default function ContactPage() {
       icon: <Phone className="text-blue-600" size={28} />,
       title: "Call Us 24/7",
       subtitle: "Instant phone support for urgent doctor visits & queries",
-      detail: "7870284914",
+      detail: "+91 9818381295",
       actionText: "Call Now",
-      actionHref: "tel:7870284914",
+      actionHref: "tel:+919818381295",
       bg: "bg-blue-50/70",
       border: "border-blue-100",
       badge: "24/7 Active"
@@ -72,9 +83,9 @@ export default function ContactPage() {
       icon: <MapPin className="text-emerald-600" size={28} />,
       title: "Visit Headquarters",
       subtitle: "AHS Healthcare Private Limited",
-      detail: "Plot no 7, B2 Block, Sewak Park, Uttam Nagar, Delhi 110059",
+      detail: "H-15/1, Malviya Nagar, Delhi 110017",
       actionText: "Open Maps",
-      actionHref: "https://maps.google.com/?q=Plot+no+7,+B2+Block,+Sewak+Park,+Uttam+Nagar,+Delhi+110059",
+      actionHref: "https://maps.google.com/?q=H-15/1,+Malviya+Nagar,+Delhi+110017",
       bg: "bg-emerald-50/70",
       border: "border-emerald-100",
       badge: "Head Office"
@@ -120,11 +131,11 @@ export default function ContactPage() {
           <span style={{ fontFamily: "'Familjen Grotesk', sans-serif" }}>HealthKo</span>
         </Link>
         <a 
-          href="tel:7870284914" 
+          href="tel:+919818381295" 
           className="flex items-center gap-2 bg-[#1A5CFF] text-white px-4 py-2 rounded-full font-semibold text-sm shadow-md hover:bg-blue-700 transition-all"
         >
           <Phone size={16} />
-          <span>Call 7870284914</span>
+          <span>Call +91 9818381295</span>
         </a>
       </nav>
 
@@ -217,7 +228,7 @@ export default function ContactPage() {
                 <div>
                   <h4 className="font-bold text-[#0D0D1A] text-sm mb-1">Company Registered Name</h4>
                   <p className="text-xs font-medium text-gray-800">AHS Healthcare Private Limited</p>
-                  <p className="text-xs text-gray-500 mt-1">Plot no 7, B2 Block, Sewak Park, Uttam Nagar, Delhi 110059</p>
+                  <p className="text-xs text-gray-500 mt-1">H-15/1, Malviya Nagar, Delhi 110017</p>
                 </div>
               </div>
 
@@ -227,7 +238,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h4 className="font-bold text-[#0D0D1A] text-sm mb-1">Emergency Care Line</h4>
-                  <p className="text-xs text-gray-600">For emergency doctor visit dispatch, call directly at <strong className="text-blue-600">7870284914</strong> for immediate assignment.</p>
+                  <p className="text-xs text-gray-600">For emergency doctor visit dispatch, call directly at <strong className="text-blue-600">+91 9818381295</strong> for immediate assignment.</p>
                 </div>
               </div>
 
@@ -246,7 +257,7 @@ export default function ContactPage() {
               <h4 style={{ fontFamily: "'Familjen Grotesk', sans-serif" }} className="text-lg font-bold mb-2">Need a Doctor Right Now?</h4>
               <p className="text-xs text-blue-100 mb-4 leading-relaxed">Download the HealthKo App for 10-minute doctor home delivery.</p>
               <div className="flex flex-wrap items-center gap-2.5">
-                <a href="tel:7870284914" className="bg-white text-blue-600 text-xs font-bold py-2.5 px-4 rounded-xl hover:bg-blue-50 transition-colors no-underline">
+                <a href="tel:+919818381295" className="bg-white text-blue-600 text-xs font-bold py-2.5 px-4 rounded-xl hover:bg-blue-50 transition-colors no-underline">
                   Call Helpline
                 </a>
                 <a
@@ -286,10 +297,16 @@ export default function ContactPage() {
                   <CheckCircle2 size={44} />
                 </div>
                 <h3 style={{ fontFamily: "'Familjen Grotesk', sans-serif" }} className="text-2xl md:text-3xl font-bold text-[#0D0D1A] mb-3">
-                  Message Submitted!
+                  Almost done!
                 </h3>
+                <p className="text-gray-600 max-w-md mx-auto text-sm leading-relaxed mb-4">
+                  WhatsApp has opened with your details. Please tap <strong>Send</strong> in WhatsApp so our care team receives your message.
+                </p>
                 <p className="text-gray-600 max-w-md mx-auto text-sm leading-relaxed mb-8">
-                  Thank you for reaching out to HealthKo. Our care team has received your message and will contact you back on your provided number within 15-30 minutes.
+                  WhatsApp didn&apos;t open?{" "}
+                  <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="text-blue-600 font-semibold">Open WhatsApp</a>
+                  {" "}or call{" "}
+                  <a href="tel:+919818381295" className="text-blue-600 font-semibold">+91 9818381295</a>.
                 </p>
                 <button
                   onClick={handleReset}
@@ -333,11 +350,10 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                      Email Address *
+                      Email Address
                     </label>
                     <input 
                       type="email"
-                      required
                       placeholder="name@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -384,11 +400,11 @@ export default function ContactPage() {
                   className="w-full bg-[#1A5CFF] hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center gap-3 text-base transition-all duration-200 disabled:opacity-70"
                 >
                   {isSubmitting ? (
-                    <span>Sending message...</span>
+                    <span>Opening WhatsApp...</span>
                   ) : (
                     <>
                       <Send size={18} />
-                      <span>Submit Inquiry</span>
+                      <span>Send via WhatsApp</span>
                     </>
                   )}
                 </button>

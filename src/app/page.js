@@ -252,14 +252,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // ── Google Fonts ────────────────────────────────────────────────────────
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.href = "https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap";
-    link.rel = "stylesheet";
-    document.head.appendChild(link);
-  }, []);
-
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#fff", color: "#0D0D1A", overflowX: "hidden" }}>
 
@@ -652,7 +644,7 @@ export default function Home() {
           <div style={{ marginBottom: 56 }}>
             <SectionTag>⚡ Simple Process</SectionTag>
             <SectionHeading centered={false}>How Healthko <ItalicSpan>works</ItalicSpan></SectionHeading>
-            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, maxWidth: 480 }}>Four steps from booking to better health.</p>
+            <p style={{ fontSize: 17, color: "#6B6B80", lineHeight: 1.7, maxWidth: 480 }}>Five steps from booking to better health.</p>
           </div>
 
           <div style={{ position: "relative" }}>
@@ -985,14 +977,14 @@ export default function Home() {
             </div>
             <p style={{ fontSize: 13, color: "#6B6B80", lineHeight: 1.7, maxWidth: 220, marginBottom: 12 }}>India&apos;s fastest home doctor service. Professional care at your doorstep, 24/7.</p>
             <div style={{ fontSize: 12, color: "#999", display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={14} /> Uttam Nagar, Delhi</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Phone size={14} /> 7870284914</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><MapPin size={14} /> H-15/1, Malviya Nagar, Delhi 110017</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Phone size={14} /> +91 9818381295</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}><Mail size={14} /> support@healthko.in</div>
             </div>
           </div>
           {[
             { title: "Services", links: ["Home visit", "Video Consultation", "lab test at home", "Pharmacy"] },
-            { title: "Company", links: ["About us", "Careers", "Safety"] },
+            { title: "Company", links: ["About us", "Blog", "Careers", "Safety"] },
             { title: "Support", links: ["Contact", "Privacy", "Terms", "Refund Policy"] },
           ].map((col) => (
             <div key={col.title}>
@@ -1009,6 +1001,7 @@ export default function Home() {
                   else if (l === "Pharmacy") { href = "#services"; serviceKey = "pharmacy"; }
                   else if (l === "Safety") { href = "#why-us"; }
                   else if (l === "About us") href = "/about";
+                  else if (l === "Blog") href = "/blog";
                   else if (l === "Privacy") href = "/privacy";
                   else if (l === "Terms") href = "/terms";
                   else if (l === "Refund Policy") href = "/refund";
@@ -1300,6 +1293,17 @@ export default function Home() {
                   {l.label}
                 </span>
               ))}
+              <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginTop: 4 }}>
+                {[
+                  { label: "Blog", href: "/blog" },
+                  { label: "About", href: "/about" },
+                  { label: "Contact", href: "/contact" },
+                ].map(l => (
+                  <Link key={l.href} href={l.href} style={{ fontSize: 18, fontWeight: 600, color: "#1A5CFF", textDecoration: "none" }}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {/* ── HEALTHCARE PROFESSIONALS (DOCTOR APP) SECTION ── */}
@@ -1601,7 +1605,7 @@ export default function Home() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {/* Call Now Button */}
                 <a
-                  href="tel:7870284914"
+                  href="tel:+919818381295"
                   style={{
                     background: "#1A5CFF",
                     color: "#fff",
@@ -1620,12 +1624,12 @@ export default function Home() {
                   onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
                   onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}
                 >
-                  <Phone size={18} /> Call to Book (7870284914)
+                  <Phone size={18} /> Call to Book (+91 9818381295)
                 </a>
 
                 {/* WhatsApp Button */}
                 <a
-                  href={`https://wa.me/917870284914?text=${encodeURIComponent(selectedService.whatsappMsg)}`}
+                  href={`https://wa.me/919818381295?text=${encodeURIComponent(selectedService.whatsappMsg)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{

@@ -108,12 +108,12 @@ export default function TermsPage() {
                   <MapPin className="text-blue-600 mt-1 shrink-0" size={20} />
                   <div>
                     <p className="font-bold text-[#0D0D1A]">AHS Healthcare Private Limited</p>
-                    <p className="text-sm">Plot no 7, B2 Block, Sewak Park, Uttam Nagar, Delhi 110059</p>
+                    <p className="text-sm">H-15/1, Malviya Nagar, Delhi 110017</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                   <Phone className="text-blue-600 shrink-0" size={20} />
-                  <p className="text-sm font-medium">7870284914</p>
+                  <p className="text-sm font-medium">+91 9818381295</p>
                 </div>
                 <div className="flex items-center gap-4">
                   <Mail className="text-blue-600 shrink-0" size={20} />

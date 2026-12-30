@@ -61,6 +61,9 @@ export const closeLogin = () => loginBox.set(CLOSED);
 /** Runs [next] now, or after the person has logged in. */
 export const withLogin = (reason, next) => (session.get()?.token ? next() : openLogin(reason, next));
 
+/** The running video call: { doctor, price, specialization } or null. */
+export const videoCall = createStore(null, null);
+
 const never = () => () => {};
 /** False while the page is being prepared on the server (saved data unknown). */
 export const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);

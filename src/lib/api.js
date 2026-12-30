@@ -4,6 +4,12 @@ import { session, openLogin } from "./stores";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "https://healthko-backend-wkby.onrender.com/api").replace(/\/$/, "");
 
+/** The same server without /api, for the live connection of a video call. */
+export const API_ROOT = API.replace(/\/api$/, "");
+
+/** Tells the server this patient can approve extra services (see addOns.js there). */
+export const WEB_BUILD = 100000;
+
 export class ApiError extends Error {
   constructor(message, status = 0, code, data) {
     super(message);

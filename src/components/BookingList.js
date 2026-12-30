@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { rupees, whenLabel } from "@/lib/booking";
-import { isOpen, statusOf } from "@/lib/bookingStatus";
+import { amountDue, isOpen, isVideo, statusOf } from "@/lib/bookingStatus";
 import { openLogin, session, useInBrowser } from "@/lib/stores";
 import { buttonClass, Notice, plainButtonClass } from "./ui";
 
@@ -47,9 +47,9 @@ function Bookings() {
           <li key={o._id}>
             <Link href={`/bookings/${o._id}`} className="flex items-center gap-4 p-5 text-inherit no-underline hover:bg-gray-50">
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-bold">{o.services?.map((s) => s.serviceName || s.service?.name).filter(Boolean).join(", ") || "Booking"}</span>
+                <span className="block text-lg font-bold">{isVideo(o) ? "Video consultation" : o.services?.map((s) => s.serviceName || s.service?.name).filter(Boolean).join(", ") || "Booking"}</span>
                 <span className="mt-1 block text-base text-gray-600">{whenLabel(o.appointmentDateTime)}</span>
-                <span className="mt-1 block text-base font-semibold">{statusOf(o).title}</span>
+                <span className="mt-1 block text-base font-semibold">{amountDue(o) ? "Payment due" : statusOf(o).title}</span>
               </span>
               <span className="shrink-0 text-base font-semibold tabular-nums">{rupees(o.totalAmount)}</span>
               <ChevronRight size={20} className="shrink-0 text-gray-400" />

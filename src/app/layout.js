@@ -2,7 +2,9 @@ import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import AppPopup from "@/components/AppPopup";
 import LoginBox from "@/components/LoginBox";
+import OngoingBar from "@/components/OngoingBar";
 import SiteHeader from "@/components/SiteHeader";
+import VideoCall from "@/components/VideoCall";
 import { blogCategories, getArticles } from "@/lib/articles";
 
 const inter = Inter({
@@ -42,6 +44,8 @@ export default async function RootLayout({ children }) {
         {children}
         <LoginBox />
         <AppPopup />
+        <OngoingBar />
+        <VideoCall />
       </body>
     </html>
   );

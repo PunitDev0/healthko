@@ -213,6 +213,7 @@ export default function HomePage({ hero }) {
   const handleServiceClick = (key) => {
     // Bookable on the website: open the booking page instead of the call / WhatsApp box.
     if (key === "home-visit") return router.push("/book");
+    if (key === "video-consultation" || key === "video") return router.push("/video");
     if (SERVICES_DATA[key]) {
       setSelectedService(SERVICES_DATA[key]);
       scrollToSection("services");

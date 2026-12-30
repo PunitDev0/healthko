@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CircleCheck, FileText, Phone, Star } from "lucide-react";
 import { api } from "@/lib/api";
-import { PATIENT_APP_LINKS, rupees, SUPPORT_PHONE, whenLabel } from "@/lib/booking";
-import { isOpen, isVideo, statusOf } from "@/lib/bookingStatus";
+import { rupees, SUPPORT_PHONE, whenLabel } from "@/lib/booking";
+import { amountDue, isOpen, isVideo, statusOf } from "@/lib/bookingStatus";
 import { openLogin, session, useInBrowser } from "@/lib/stores";
+import AddOns, { WalletPayButton } from "./AddOns";
+import { PrescriptionLines } from "./Prescriptions";
 import { buttonClass, inputClass, Notice, plainButtonClass } from "./ui";
 
 const POLL_MS = 15_000;
@@ -59,7 +61,7 @@ function Booking({ id, isNew }) {
   const info = person?.info;
   const code = order.status === "assigned" ? order.startServiceOTP : order.status === "in-progress" ? order.endServiceOTP : null;
   const facts = [info?.qualification, info?.experienceYears ? `${info.experienceYears} years' experience` : null, info?.rating ? `Rated ${info.rating.average} (${info.rating.count})` : null].filter(Boolean);
-  const waiting = (order.addOns || []).some((a) => a.status === "proposed");
+  const due = amountDue(order);
 
   return (
     <div className="space-y-6">
@@ -76,7 +78,14 @@ function Booking({ id, isNew }) {
         )}
       </section>
 
-      {waiting && <Notice tone="info">An extra service was suggested for this visit. Open the HealthKo app to see it: <a href={PATIENT_APP_LINKS.android}>Android</a> or <a href={PATIENT_APP_LINKS.ios}>iPhone</a>.</Notice>}
+      {due > 0 && (
+        <section className={card}>
+          <h2 className="mb-1 text-xl font-bold">Payment due</h2>
+          <p className="mb-4 text-base text-gray-600">Your visit is finished. Please pay for it here.</p>
+          <WalletPayButton amount={due} pay={() => api(`/orders/${id}/pay-due`, { method: "POST" })} onDone={load} />
+        </section>
+      )}
+      <AddOns orderId={id} />
       {rating && <RatingForm orderId={id} rating={rating} onDone={load} />}
 
       {person && (
@@ -93,7 +102,7 @@ function Booking({ id, isNew }) {
         <h2 className="mb-4 text-xl font-bold">Booking details</h2>
         <dl className="space-y-4 text-base">
           {[
-            ["Service", order.services?.map((x) => `${x.serviceName || x.service?.name || "Service"}${x.quantity > 1 ? ` × ${x.quantity}` : ""}`).join(", ")],
+            ["Service", isVideo(order) ? "Video consultation" : order.services?.map((x) => `${x.serviceName || x.service?.name || "Service"}${x.quantity > 1 ? ` × ${x.quantity}` : ""}`).join(", ")],
             ["Patient", order.patientName],
             ["Time", whenLabel(order.appointmentDateTime)],
             ["Address", isVideo(order) ? null : order.address],
@@ -101,6 +110,7 @@ function Booking({ id, isNew }) {
             ["Booking ID", `#${String(order._id).slice(-6).toUpperCase()}`],
           ].filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid gap-1 sm:grid-cols-[120px_1fr]"><dt className="text-gray-600">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
         </dl>
+        {order.prescription && (order.prescription.medicines?.length > 0 || order.prescription.notes) && <div className="mt-5"><h3 className="text-lg font-bold">Prescription</h3><PrescriptionLines prescription={order.prescription} /></div>}
         {order.prescription?.pdfUrl && <a href={order.prescription.pdfUrl} target="_blank" rel="noopener noreferrer" className={`${plainButtonClass} mt-5`}><FileText size={18} /> Open prescription</a>}
       </section>
 

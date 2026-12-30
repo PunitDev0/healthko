@@ -90,3 +90,29 @@ test("booking status words follow who comes", () => {
   assert.match(statusOf({ status: "assigned", careType: "nursing" }, { etaMinutes: 12 }).title, /Your nurse is on the way/);
   assert.match(statusOf({ status: "assigned", appointmentDateTime: "2027-01-02T10:00:00Z" }, { scheduled: true, countdown: false }).text, /3:30 PM/);
 });
+
+test("video: price rule, doctor order, missing money, call end words", async () => {
+  const v = await import("../src/lib/video.js");
+  const types = [{ name: "General Physician", slug: "general-physician", price: 599 }];
+  assert.equal(v.videoPriceOf({ videoPrice: 800, specialization: "General Physician" }, types), 800);
+  assert.equal(v.videoPriceOf({ specialization: " general physician" }, types), 599);
+  assert.equal(v.videoPriceOf({ specialization: "X", consultationFee: 450 }, types), 450);
+  assert.equal(v.videoPriceOf({ specialization: "X" }, types), null);
+  const d = (id, onlineStatus, isBusy, extra) => ({ _id: id, user: { _id: id }, onlineStatus, isBusy, specialization: "General Physician", ...extra });
+  const all = [d("off", "offline", false), d("busy", "online", true), d("free", "online", false), d("skin", "online", false, { specialization: "Skin" }), { _id: "nouser" }];
+  assert.deepEqual(v.doctorsFor(all, "General Physician").map((x) => x._id), ["free", "busy", "off"]);
+  assert.equal(v.doctorsFor(all).length, 4);
+  assert.deepEqual([v.shortfall(0, 599), v.shortfall(100.5, 599), v.shortfall(700, 599)], [599, 499, 0]);
+  assert.match(v.callEndText({ name: "Dr A", reason: "no_answer" }), /not charged/);
+  assert.match(v.callEndText({ name: "Dr A", endedBy: "doctor" }), /could not take/);
+  assert.equal(v.callEndText({ name: "Dr A", connected: true, endedBy: "doctor" }), "The call has ended.");
+  assert.equal(v.callClock(65), "1:05");
+});
+
+test("payment due only for finished pay-later visits", async () => {
+  const { amountDue } = await import("../src/lib/bookingStatus.js");
+  assert.equal(amountDue({ totalAmount: 900, payAfterService: { method: "online" } }), 900);
+  assert.equal(amountDue({ totalAmount: 900, payAfterService: { method: "online", paidAt: "x" } }), 0);
+  assert.equal(amountDue({ totalAmount: 900, payAfterService: { method: "cash" } }), 0);
+  assert.equal(amountDue({ totalAmount: 900 }), 0);
+});

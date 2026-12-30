@@ -22,6 +22,20 @@ export async function getCareCategories() {
   }).filter(Boolean);
 }
 
+/** Treatments for a video consultation, or null when the server did not answer. */
+export async function getVideoTypes() {
+  const json = await read("/categories?withNursing=true&withAttendant=true");
+  if (!Array.isArray(json?.categories)) return null;
+  const video = json.categories.find((c) => c.slug === "video-consultation" && c.isActive !== false);
+  if (!video) return [];
+  const subs = await read(`/subcategories?category=${video._id}&isActive=true&limit=200`);
+  if (!Array.isArray(subs?.subCategories)) return null;
+  return subs.subCategories
+    .filter((t) => t.slug && t.price > 0)
+    .map((t) => ({ id: t._id, slug: t.slug, name: t.name, description: t.description || "", image: t.imageUrl || null, price: t.price }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** { types, services } of one category, or null when the server did not answer. */
 export async function getCareServices(categoryId) {
   const [subs, list] = await Promise.all([

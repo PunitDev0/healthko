@@ -3,11 +3,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X, Zap } from "lucide-react";
-import { api, track } from "@/lib/api";
+import { api, track, WEB_BUILD } from "@/lib/api";
 import {
   appointmentIso, birthDate, bookingDays, CARE, cartTotal, checkoutProblem, dateBoxValue, EMPTY_CART, hoursText, refreshCart, rupees, timeSlots,
 } from "@/lib/booking";
 import { confirmPayment, PAYMENT_MESSAGES } from "@/lib/payment";
+import { payWithRazorpay } from "@/lib/razorpay";
 import { cart, openLogin, session, useInBrowser } from "@/lib/stores";
 import CallSupport from "./CallSupport";
 import LocationPicker from "./LocationPicker";
@@ -17,15 +18,6 @@ const page = "site mx-auto min-h-dvh max-w-6xl px-4 pb-24 pt-24 sm:px-6 md:pt-28
 const card = "rounded-2xl border border-gray-200 bg-white p-5 sm:p-6";
 const choice = "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-gray-300 px-4 py-3 text-base font-semibold has-checked:border-[#1A5CFF] has-checked:bg-[#EEF3FF]";
 const REUSE_MS = 10 * 60_000; // how long an unpaid booking can be paid again
-
-let razorpayScript;
-const loadRazorpay = () =>
-  (razorpayScript ||= new Promise((resolve, reject) => {
-    if (window.Razorpay) return resolve();
-    const s = Object.assign(document.createElement("script"), { src: "https://checkout.razorpay.com/v1/checkout.js", onload: resolve });
-    s.onerror = () => { razorpayScript = null; s.remove(); reject(new Error("The payment page could not open. Please check your internet and try again.")); };
-    document.head.append(s);
-  }));
 
 export default function Checkout() {
   const ready = useInBrowser();
@@ -159,7 +151,7 @@ function CheckoutForm({ user, saved }) {
         patientName: form.patientName.trim(), patientAge: age, patientDob: dob, patientGender: form.gender[0].toUpperCase() + form.gender.slice(1),
         address: form.address.trim(), location: form.pin, notes: form.issue.trim(), issueImages,
         services: saved.items.map((i) => ({ service: i.id, quantity: i.quantity, ...(i.hours ? { hours: i.hours } : {}) })),
-        totalAmount: total, appointmentDateTime: appointmentIso(form),
+        totalAmount: total, appointmentDateTime: appointmentIso(form), appBuild: WEB_BUILD,
       };
       if (useWallet) {
         // The same key for a retry, so it can never be paid twice.
@@ -187,28 +179,17 @@ function CheckoutForm({ user, saved }) {
 
   const openRazorpay = async ({ orderId, rzp }) => {
     setBusy("Opening payment...");
-    await loadRazorpay();
-    const stop = (message) => { working.current = false; setBusy(""); if (message) setNotice(message); };
-    const box = new window.Razorpay({
-      key: rzp.key, amount: rzp.amount, currency: rzp.currency, order_id: rzp.id,
-      name: "HealthKo", description: "Appointment Booking", image: `${window.location.origin}/assets/logo/icon.svg`,
-      prefill: { name: user.fullName || form.patientName, contact: user.phone || "", email: user.email || "" },
-      theme: { color: "#1A5CFF" },
-      handler: async (r) => {
-        setBusy("Confirming payment...");
-        const outcome = await confirmPayment(() => api("/orders/verify-payment", { method: "POST", body: { ...r, orderId } }));
-        if (outcome === "confirmed") return done(orderId);
-        if (outcome === "failed") unpaid.current = null;
-        stop(PAYMENT_MESSAGES[outcome]);
-      },
-      modal: {
-        ondismiss: () => {
-          track("payment_failed", { serviceName: saved.items.map((i) => i.name).join(", "), amount: total, reason: "Closed the payment page" });
-          stop("Payment was not completed, so the visit is not booked yet. You can try again.");
-        },
-      },
-    });
-    box.open();
+    const stop = (message) => { working.current = false; setBusy(""); setNotice(message); };
+    const paid = await payWithRazorpay({ key: rzp.key, amount: rzp.amount, currency: rzp.currency, orderId: rzp.id, description: "Appointment Booking", user: { ...user, fullName: user.fullName || form.patientName } });
+    if (!paid) {
+      track("payment_failed", { serviceName: saved.items.map((i) => i.name).join(", "), amount: total, reason: "Closed the payment page" });
+      return stop("Payment was not completed, so the visit is not booked yet. You can try again.");
+    }
+    setBusy("Confirming payment...");
+    const outcome = await confirmPayment(() => api("/orders/verify-payment", { method: "POST", body: { ...paid, orderId } }));
+    if (outcome === "confirmed") return done(orderId);
+    if (outcome === "failed") unpaid.current = null;
+    stop(PAYMENT_MESSAGES[outcome]);
   };
 
   const err = (field) => (problem?.field === field ? problem.message : "");

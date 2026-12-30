@@ -116,3 +116,23 @@ test("payment due only for finished pay-later visits", async () => {
   assert.equal(amountDue({ totalAmount: 900, payAfterService: { method: "cash" } }), 0);
   assert.equal(amountDue({ totalAmount: 900 }), 0);
 });
+
+test("public pages carry no price", async () => {
+  const { toServices, toVideoTypes, withoutPrices } = await import("../src/lib/lists.js");
+  const s = toServices({ services: [{ _id: "1", name: "Fever", price: 2499, hourlyPricing: { enabled: true, slots: [{ hours: 4, price: 999 }] } }] });
+  const v = toVideoTypes({ subCategories: [{ _id: "2", slug: "gp", name: "GP", price: 800 }] });
+  assert.equal(s[0].price, 2499);
+  const open = JSON.stringify([...withoutPrices(s), ...withoutPrices(v)]);
+  assert.match(open, /Fever/);
+  assert.doesNotMatch(open, /price|2499|999|800|hourly/i);
+});
+
+test("another patient's number must be verified before paying", async () => {
+  const { checkoutProblem, isMobile } = await import("../src/lib/booking.js");
+  const f = { patientName: "Ram", dob: "1950-01-31", gender: "male", issue: "Fever", pin: { lat: 28, lng: 77 }, address: "H-12, Malviya Nagar", when: "asap" };
+  assert.equal(checkoutProblem(f), null);
+  assert.equal(checkoutProblem({ ...f, other: true, phone: "" }).field, "patientPhone");
+  assert.match(checkoutProblem({ ...f, other: true, phone: "9876500066", verifiedPhone: "9876500077" }).message, /OTP/);
+  assert.equal(checkoutProblem({ ...f, other: true, phone: "9876500066", verifiedPhone: "9876500066" }), null);
+  assert.equal(isMobile("1234567890"), false);
+});

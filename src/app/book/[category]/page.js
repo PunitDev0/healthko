@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import CallSupport from "@/components/CallSupport";
 import ServiceCatalog from "@/components/ServiceCatalog";
 import { SITE_URL } from "@/lib/articles";
-import { CARE, CARE_SLUGS, hourly, priceOf } from "@/lib/booking";
+import { CARE, CARE_SLUGS } from "@/lib/booking";
 import { getCareCategories, getCareServices } from "@/lib/catalog";
 
 export const revalidate = 300;
@@ -13,7 +13,7 @@ export const generateStaticParams = () => CARE_SLUGS.map((category) => ({ catego
 export async function generateMetadata({ params }) {
   const care = CARE[(await params).category];
   if (!care) return {};
-  const description = `${care.tagline}. See services and prices, choose a time and book online with HealthKo in Delhi NCR.`;
+  const description = `${care.tagline}. Choose a service and a time and book online with HealthKo in Delhi NCR.`;
   const url = `${SITE_URL}/book/${care.slug}`;
   return { title: care.seoTitle, description, alternates: { canonical: url }, openGraph: { title: care.seoTitle, description, url, type: "website" } };
 }
@@ -25,7 +25,7 @@ export default async function CarePage({ params }) {
   const category = categories?.find((c) => c.slug === care.slug);
   const data = category ? await getCareServices(category.id) : null;
 
-  // Tells Google which services and prices are on this page.
+  // Tells Google which services are on this page.
   const jsonLd = data?.services.length ? {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -37,8 +37,7 @@ export default async function CarePage({ params }) {
       "@type": "OfferCatalog",
       name: care.short,
       itemListElement: data.services.map((s) => ({
-        "@type": "Offer", price: priceOf(s, hourly(s)?.slots[0].hours), priceCurrency: "INR",
-        itemOffered: { "@type": "Service", name: s.name },
+        "@type": "Offer", itemOffered: { "@type": "Service", name: s.name },
       })),
     },
   } : null;
@@ -55,7 +54,7 @@ export default async function CarePage({ params }) {
       <h1 className="text-4xl font-bold">{care.heading}</h1>
       <p className="mb-8 mt-3 text-lg text-gray-600">{care.tagline}.</p>
       {data?.services.length ? (
-        <ServiceCatalog care={care.slug} {...data} />
+        <ServiceCatalog care={care.slug} categoryId={category.id} {...data} />
       ) : (
         <div className="rounded-2xl border border-gray-200 bg-white p-6">
           <h2 className="text-xl font-bold">{categories ? `${care.short} is not open for online booking yet` : "Services could not load"}</h2>

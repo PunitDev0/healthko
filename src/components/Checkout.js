@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { ImagePlus, X, Zap } from "lucide-react";
 import { api, track, WEB_BUILD } from "@/lib/api";
 import {
-  appointmentIso, birthDate, bookingDays, CARE, cartTotal, checkoutProblem, dateBoxValue, EMPTY_CART, hoursText, refreshCart, rupees, timeSlots,
+  appointmentIso, birthDate, bookingDays, CARE, cartTotal, checkoutProblem, dateBoxValue, EMPTY_CART, hoursText, isMobile, refreshCart, rupees, timeSlots,
 } from "@/lib/booking";
 import { confirmPayment, PAYMENT_MESSAGES } from "@/lib/payment";
 import { payWithRazorpay } from "@/lib/razorpay";
 import { cart, openLogin, session, useInBrowser } from "@/lib/stores";
 import CallSupport from "./CallSupport";
 import LocationPicker from "./LocationPicker";
+import PatientPhone from "./PatientPhone";
 import { buttonClass, Field, inputClass, Notice, plainButtonClass } from "./ui";
 
 const page = "site mx-auto min-h-dvh max-w-6xl px-4 pb-24 pt-24 sm:px-6 md:pt-28";
@@ -47,10 +48,13 @@ export default function Checkout() {
 
 function CheckoutForm({ user, saved }) {
   const router = useRouter();
+  const own = { patientName: user.fullName || "", dob: dateBoxValue(user.dob), gender: user.gender ? user.gender.toLowerCase() : "" };
   const [form, setForm] = useState({
-    patientName: user.fullName || "", dob: dateBoxValue(user.dob), gender: user.gender ? user.gender.toLowerCase() : "", issue: "",
+    ...own, issue: "",
+    other: false, phone: "", verifiedPhone: "", // booking for another person: their number, checked by OTP
     address: "", pin: null, when: "asap", day: "", time: "",
   });
+  const [details, setDetails] = useState({ patientName: "", dob: "", gender: "" }); // of the person not chosen now
   const [place, setPlace] = useState(null); // city, state, pincode of the pin
   const [photos, setPhotos] = useState([]);
   const [addresses, setAddresses] = useState([]);
@@ -65,7 +69,16 @@ function CheckoutForm({ user, saved }) {
   const working = useRef(false);
 
   const total = cartTotal(saved);
+  const ownPhone = String(user.phone || "").replace(/\D/g, "").slice(-10);
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setProblem(null); };
+
+  // Keeps what was typed for each of the two. The person's own profile is never
+  // changed by a booking for someone else.
+  const bookFor = (other) => {
+    if (other === form.other) return;
+    setDetails({ patientName: form.patientName, dob: form.dob, gender: form.gender });
+    set({ ...details, other });
+  };
 
   useEffect(() => {
     let gone = false;
@@ -149,6 +162,8 @@ function CheckoutForm({ user, saved }) {
       const { dob, age } = birthDate(form.dob);
       const body = {
         patientName: form.patientName.trim(), patientAge: age, patientDob: dob, patientGender: form.gender[0].toUpperCase() + form.gender.slice(1),
+        // The doctor calls this number instead of the one that booked.
+        ...(form.other ? { receiverName: form.patientName.trim(), receiverPhone: form.phone } : {}),
         address: form.address.trim(), location: form.pin, notes: form.issue.trim(), issueImages,
         services: saved.items.map((i) => ({ service: i.id, quantity: i.quantity, ...(i.hours ? { hours: i.hours } : {}) })),
         totalAmount: total, appointmentDateTime: appointmentIso(form), appBuild: WEB_BUILD,
@@ -203,13 +218,28 @@ function CheckoutForm({ user, saved }) {
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <section className={card} aria-labelledby="h-patient">
-            <h2 id="h-patient" className="mb-5 text-xl font-bold">Patient</h2>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="h-patient" className="text-xl font-bold">Patient</h2>
+              <div role="group" aria-label="Who is the visit for?" className="flex rounded-full bg-gray-100 p-1">
+                {[[false, "Yourself"], [true, "Other patient"]].map(([other, label]) => (
+                  <button key={label} type="button" aria-pressed={form.other === other} onClick={() => bookFor(other)}
+                    className="min-h-11 whitespace-nowrap rounded-full px-4 text-base font-semibold text-gray-700 aria-pressed:bg-[#1A5CFF] aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-[#1A5CFF]">{label}</button>
+                ))}
+              </div>
+            </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div id="section-patientName" className="sm:col-span-2">
                 <Field id="patientName" label="Patient's name" error={err("patientName")}>
                   <input id="patientName" autoComplete="off" maxLength={80} value={form.patientName} aria-invalid={Boolean(err("patientName"))} onChange={(e) => set({ patientName: e.target.value })} className={inputClass} />
                 </Field>
               </div>
+              {form.other && (
+                <div id="section-patientPhone" className="sm:col-span-2">
+                  <PatientPhone phone={form.phone} verified={isMobile(form.phone) && form.phone === form.verifiedPhone} error={err("patientPhone")}
+                    // The booker's own number was already checked at login.
+                    onChange={(phone) => set(phone === ownPhone ? { phone, verifiedPhone: phone } : { phone })} onVerified={(phone) => set({ verifiedPhone: phone })} />
+                </div>
+              )}
               <div id="section-dob">
                 <Field id="dob" label="Date of birth" error={err("dob")}>
                   <input id="dob" type="date" min="1905-01-01" max={days[0].key} value={form.dob} aria-invalid={Boolean(err("dob"))} onChange={(e) => set({ dob: e.target.value })} className={inputClass} />

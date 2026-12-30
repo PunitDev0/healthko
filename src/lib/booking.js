@@ -163,8 +163,13 @@ export function dateBoxValue(dob) {
 }
 
 /** First problem of the form as { field, message }, or null. */
+/** An Indian mobile number of 10 digits. */
+export const isMobile = (phone) => /^[6-9]\d{9}$/.test(phone || "");
+
 export function checkoutProblem(f, now = Date.now()) {
   if (!f.patientName?.trim()) return { field: "patientName", message: "Enter the patient's name." };
+  if (f.other && !isMobile(f.phone)) return { field: "patientPhone", message: "Enter the patient's 10-digit mobile number." };
+  if (f.other && f.phone !== f.verifiedPhone) return { field: "patientPhone", message: "Verify the patient's mobile number with the OTP." };
   if (!birthDate(f.dob, now)) return { field: "dob", message: "Enter the patient's date of birth." };
   if (!f.gender) return { field: "gender", message: "Choose the patient's gender." };
   if (!f.issue?.trim()) return { field: "issue", message: "Tell us what help the patient needs." };

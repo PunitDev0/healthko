@@ -4,18 +4,21 @@ import { useState } from "react";
 import { Clock, Minus, Plus, Search } from "lucide-react";
 import { addToCart, cartTotal, hourly, hoursText, MAX_QUANTITY, priceOf, rupees, setQuantity } from "@/lib/booking";
 import { track } from "@/lib/api";
-import { cart, useInBrowser } from "@/lib/stores";
-import { buttonClass, Field, inputClass, Modal, plainButtonClass } from "./ui";
+import { servicesPath, toServices } from "@/lib/lists";
+import { cart, openLogin } from "@/lib/stores";
+import { buttonClass, Field, inputClass, Modal, Notice, plainButtonClass } from "./ui";
+import usePrices from "./usePrices";
 
-export default function ServiceCatalog({ care, types, services }) {
+export default function ServiceCatalog({ care, categoryId, types, services: names }) {
+  const { me, list, error, retry } = usePrices(servicesPath(categoryId), toServices);
+  const services = list || names; // names only, until there is a login
   const saved = cart.useValue();
-  const inBrowser = useInBrowser();
   const [type, setType] = useState("");
   const [query, setQuery] = useState("");
   const [choosing, setChoosing] = useState(null); // service whose hours are being chosen
   const [replacing, setReplacing] = useState(null); // { service, hours } while another kind of care is in the cart
 
-  const mine = inBrowser && saved.care === care ? saved : { items: [] };
+  const mine = list && saved.care === care ? saved : { items: [] };
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = services.filter((s) => (!type || s.type === type) && words.every((w) => `${s.name} ${s.description}`.toLowerCase().includes(w)));
 
@@ -42,12 +45,13 @@ export default function ServiceCatalog({ care, types, services }) {
         )}
       </div>
 
+      {error && <div className="mb-6 space-y-3"><Notice>{error}</Notice><button type="button" className={plainButtonClass} onClick={retry}>Try again</button></div>}
       {shown.length === 0 && (
         <p className="text-lg text-gray-600">No service matches. <button type="button" className="min-h-11 font-bold text-[#1A5CFF]" onClick={() => { setQuery(""); setType(""); }}>Show all services</button></p>
       )}
       <ul className="grid gap-4 md:grid-cols-2">
         {shown.map((s) => (
-          <ServiceCard key={s._id} service={s} item={mine.items.find((i) => i.id === s._id)}
+          <ServiceCard key={s._id} service={s} priced={Boolean(list)} me={me} item={mine.items.find((i) => i.id === s._id)}
             onAdd={() => (hourly(s) ? setChoosing(s) : add(s))}
             onQuantity={(n) => cart.set((c) => setQuantity(c, s._id, n))} />
         ))}
@@ -80,7 +84,7 @@ export default function ServiceCatalog({ care, types, services }) {
   );
 }
 
-function ServiceCard({ service: s, item, onAdd, onQuantity }) {
+function ServiceCard({ service: s, priced, me, item, onAdd, onQuantity }) {
   const [open, setOpen] = useState(false);
   const h = hourly(s);
   const long = s.description.length > 130;
@@ -94,11 +98,13 @@ function ServiceCard({ service: s, item, onAdd, onQuantity }) {
         {s.description && <p className={`mt-1 whitespace-pre-line text-base leading-relaxed text-gray-600 ${open ? "" : "line-clamp-3"}`}>{s.description}</p>}
         {long && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 self-start text-sm font-bold text-[#1A5CFF]">{open ? "Show less" : "Read more"}</button>}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
-          <p className="text-xl font-bold tabular-nums">
+          {!priced && (me ? <p className="text-base text-gray-600">Loading price...</p>
+            : <button type="button" onClick={() => openLogin("Log in to see services and prices.")} className={plainButtonClass}>Log in to see price</button>)}
+          {priced && <p className="text-xl font-bold tabular-nums">
             {item ? rupees(item.price * item.quantity) : rupees(h ? h.slots[0].price : s.price)}
             {h && <span className="ml-2 inline-flex items-center gap-1 text-sm font-medium text-gray-600"><Clock size={14} />{item ? hoursText(item.hours) : `for ${hoursText(h.slots[0].hours)}`}</span>}
-          </p>
-          {!item ? <button type="button" onClick={onAdd} className={plainButtonClass}>{h ? "Choose hours" : "Add"}</button>
+          </p>}
+          {!priced ? null : !item ? <button type="button" onClick={onAdd} className={plainButtonClass}>{h ? "Choose hours" : "Add"}</button>
             : h ? (
               <div className="flex gap-2">
                 <button type="button" onClick={onAdd} className={plainButtonClass}>Change</button>

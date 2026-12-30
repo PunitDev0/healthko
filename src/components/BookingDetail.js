@@ -104,6 +104,7 @@ function Booking({ id, isNew }) {
           {[
             ["Service", isVideo(order) ? "Video consultation" : order.services?.map((x) => `${x.serviceName || x.service?.name || "Service"}${x.quantity > 1 ? ` × ${x.quantity}` : ""}`).join(", ")],
             ["Patient", order.patientName],
+            ["Patient's number", order.receiverPhone],
             ["Time", whenLabel(order.appointmentDateTime)],
             ["Address", isVideo(order) ? null : order.address],
             ["Total", rupees(order.totalAmount)],

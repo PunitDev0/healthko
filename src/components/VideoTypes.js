@@ -1,12 +1,16 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { rupees } from "@/lib/booking";
+import { toVideoTypes, videoTypesPath } from "@/lib/lists";
+import LoginLink from "./LoginLink";
 import { inputClass } from "./ui";
+import usePrices from "./usePrices";
 
-export default function VideoTypes({ types }) {
+export default function VideoTypes({ categoryId, types }) {
+  const { list: priced } = usePrices(videoTypesPath(categoryId), toVideoTypes);
   const [query, setQuery] = useState("");
+  const priceOf = (t) => priced?.find((p) => p.id === t.id)?.price;
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = types.filter((t) => words.every((w) => `${t.name} ${t.description}`.toLowerCase().includes(w)));
   return (
@@ -19,11 +23,11 @@ export default function VideoTypes({ types }) {
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((t) => (
           <li key={t.id}>
-            <Link href={`/video/${t.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 text-inherit no-underline transition-colors hover:border-[#1A5CFF]">
+            <LoginLink href={`/video/${t.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 text-inherit no-underline transition-colors hover:border-[#1A5CFF]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={t.image || "/assets/logo/icon.svg"} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl bg-gray-50 object-cover" />
-              <span className="min-w-0"><span className="block text-lg font-bold leading-snug">{t.name}</span><span className="mt-1 block text-base font-semibold tabular-nums text-gray-700">{rupees(t.price)}</span></span>
-            </Link>
+              <span className="min-w-0"><span className="block text-lg font-bold leading-snug">{t.name}</span>{priceOf(t) && <span className="mt-1 block text-base font-semibold tabular-nums text-gray-700">{rupees(priceOf(t))}</span>}</span>
+            </LoginLink>
           </li>
         ))}
       </ul>

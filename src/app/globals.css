@@ -85,3 +85,7 @@
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
+
+/* iPhone gives date boxes their own width and centres the text. */
+.site input[type="date"] { appearance: none; -webkit-appearance: none; min-width: 0; max-width: 100%; }
+.site input[type="date"]::-webkit-date-and-time-value { text-align: left; }

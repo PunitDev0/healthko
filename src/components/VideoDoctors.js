@@ -4,12 +4,34 @@ import { Star, Video } from "lucide-react";
 import { api, track } from "@/lib/api";
 import { rupees } from "@/lib/booking";
 import { addToWallet, walletBalance } from "@/lib/razorpay";
-import { session, videoCall, withLogin } from "@/lib/stores";
+import { toVideoTypes, videoTypesPath } from "@/lib/lists";
+import { openLogin, session, videoCall, withLogin } from "@/lib/stores";
 import { doctorsFor, shortfall, videoPriceOf } from "@/lib/video";
 import { buttonClass, Modal, Notice, plainButtonClass } from "./ui";
+import usePrices from "./usePrices";
 
 /** Doctors of one treatment, live, with "Call now". */
-export default function VideoDoctors({ type, types }) {
+export default function VideoDoctors({ type, categoryId }) {
+  const { ready, me, list: types, error, retry } = usePrices(videoTypesPath(categoryId), toVideoTypes);
+  if (!ready) return null;
+  if (!me) {
+    return (
+      <div className="rounded-2xl border border-gray-200 bg-white p-6">
+        <h2 className="text-xl font-bold">Log in to see doctors</h2>
+        <p className="mb-4 mt-2 text-base text-gray-600">See who is online now, their fee, and call them.</p>
+        <button type="button" className={buttonClass} onClick={() => openLogin("Log in to see doctors and prices.")}>Log in or sign up</button>
+      </div>
+    );
+  }
+  if (!types) {
+    return error
+      ? <div className="space-y-4"><Notice>{error}</Notice><button type="button" className={plainButtonClass} onClick={retry}>Try again</button></div>
+      : <p role="status" className="text-lg text-gray-600">Finding doctors...</p>;
+  }
+  return <DoctorChoice type={type} types={types} />;
+}
+
+function DoctorChoice({ type, types }) {
   const [doctors, setDoctors] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);

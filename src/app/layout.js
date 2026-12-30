@@ -1,5 +1,9 @@
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
+import AppPopup from "@/components/AppPopup";
+import LoginBox from "@/components/LoginBox";
+import SiteHeader from "@/components/SiteHeader";
+import { blogCategories, getArticles } from "@/lib/articles";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -18,7 +22,8 @@ export const metadata = {
   keywords: ["doctor delivery", "quick healthcare", "healthko", "doctor at home", "healthcare on demand"],
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const blogMenu = blogCategories(await getArticles()).slice(0, 8);
   return (
     <html lang="en">
       <head>
@@ -33,7 +38,10 @@ export default function RootLayout({ children }) {
       <body
         className={`${inter.variable} ${outfit.variable} antialiased`}
       >
+        <SiteHeader blogMenu={blogMenu} />
         {children}
+        <LoginBox />
+        <AppPopup />
       </body>
     </html>
   );

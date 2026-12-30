@@ -1,7 +1,7 @@
 // Blog data comes from the HealthKo backend. Articles are added/edited in the
 // admin panel (Articles page), so a new blog shows here without touching this code.
 
-const API_BASE = (
+export const API_BASE = (
   process.env.HEALTHKO_API_URL || "https://healthko-backend-wkby.onrender.com/api"
 ).replace(/\/$/, "");
 
@@ -49,10 +49,49 @@ export function formatDate(value) {
   });
 }
 
-// Admin panel content is plain text: blank lines separate paragraphs.
-export function toParagraphs(content = "") {
-  return content
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+/** "Nursing Care" -> "nursing-care" (address of a blog category page). */
+export const categorySlug = (name) =>
+  String(name || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/** Blog categories that have articles: [{ name, slug, count }], biggest first. */
+export function blogCategories(articles = []) {
+  const map = new Map();
+  for (const a of articles) {
+    const slug = categorySlug(a.category);
+    if (!slug) continue;
+    const c = map.get(slug) || { name: a.category, slug, count: 0 };
+    c.count += 1;
+    map.set(slug, c);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/**
+ * Article text -> blocks. Plain text as before (an empty line starts a new
+ * paragraph), plus "## heading", "### small heading" and "- list" lines.
+ */
+export function toBlocks(content = "") {
+  const blocks = [];
+  let open = false; // the last paragraph / list still accepts lines
+  for (const raw of String(content).replace(/\r/g, "").split("\n")) {
+    const text = raw.trim();
+    const heading = /^(#{1,3})\s+(.+?)\s*#*$/.exec(text);
+    const item = /^[-*•]\s+(.+)$/.exec(text);
+    const last = blocks[blocks.length - 1];
+    if (!text) open = false;
+    else if (heading) {
+      blocks.push({ type: heading[1].length === 3 ? "h3" : "h2", text: heading[2] });
+      open = false;
+    } else if (item) {
+      if (last?.type === "ul") last.items.push(item[1]);
+      else blocks.push({ type: "ul", items: [item[1]] });
+      open = true;
+    } else if (open && last?.type === "ul") last.items[last.items.length - 1] += ` ${text}`;
+    else if (open && last?.type === "p") last.text += `\n${text}`;
+    else {
+      blocks.push({ type: "p", text });
+      open = true;
+    }
+  }
+  return blocks;
 }

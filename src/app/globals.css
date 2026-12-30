@@ -65,3 +65,23 @@
     @apply text-6xl md:text-8xl lg:text-9xl font-display font-bold text-text-main leading-[0.92] tracking-tighter;
   }
 }
+
+/* Booking pages, header and boxes: same letters as the home page. */
+.site {
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #0D0D1A;
+}
+
+.site h1,
+.site h2,
+.site h3 {
+  font-family: "Familjen Grotesk", "DM Sans", sans-serif;
+  text-wrap: balance;
+}
+
+/* Room for the bar at the bottom on phones. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}

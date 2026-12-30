@@ -1,28 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronLeft, Mail, Phone, MapPin, Target, Eye, ShieldCheck } from "lucide-react";
+import { Mail, Phone, MapPin, Target, Eye, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 export default function AboutPage() {
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <div style={{ fontFamily: "'DM Sans', sans-serif", background: "#fff", color: "#0D0D1A", minHeight: "100vh" }}>
       {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 h-20 z-50 transition-all duration-300 flex items-center px-8 border-b ${scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-black/5' : 'bg-transparent border-transparent'}`}>
-        <Link href="/" className="flex items-center gap-2 text-[#0D0D1A] font-bold text-xl no-underline">
-          <ChevronLeft size={20} />
-          <span>HealthKo</span>
-        </Link>
-      </nav>
 
       <main className="max-w-4xl mx-auto pt-32 pb-20 px-6">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>

@@ -1,4 +1,5 @@
-import { getArticles, SITE_URL } from "@/lib/articles";
+import { blogCategories, getArticles, SITE_URL } from "@/lib/articles";
+import { CARE_SLUGS } from "@/lib/booking";
 
 export const revalidate = 300;
 
@@ -19,5 +20,8 @@ export default async function sitemap() {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...articlePages];
+  const bookPages = ["/book", ...CARE_SLUGS.map((slug) => `/book/${slug}`)].map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: "weekly", priority: 0.9 }));
+  const categoryPages = blogCategories(articles).map((c) => ({ url: `${SITE_URL}/blog/category/${c.slug}`, changeFrequency: "weekly", priority: 0.6 }));
+
+  return [...staticPages, ...bookPages, ...categoryPages, ...articlePages];
 }
